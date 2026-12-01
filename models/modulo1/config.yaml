@@ -1,0 +1,193 @@
+# Configuración del Módulo 1: pronóstico de demanda y planeación de la operación.
+# Las rutas relativas se resuelven desde la raíz del repositorio (dos niveles arriba de models/modulo1/).
+# Cualquier valor se cambia sin editar este archivo:
+#   python models/modulo1/train.py --model seq --set modelo.seq.tipo=lstm train.lr=0.0005
+#
+# Valores marcados con VERIFICAR: deben confirmarse con la fuente primaria antes de citarlos
+# en el reporte (son candidatos naturales para la "Cacería de la alucinación").
+
+paths:
+  # Registros de las rutas elegidas, descargados con `descargar_datos.py rutas` (Superintendencia de
+  # Transporte, datos.gov.co, id eh75-8ah6; el conjunto completo tiene ~49 M filas). Acepta .csv.gz o .parquet.
+  raw: "data/supertransporte_despachos/despachos_pasajeros_carretera.csv"
+  # Actividad diaria de cada terminal de origen (descargar_datos.py actividad). Opcional pero recomendado.
+  actividad: "data/supertransporte_despachos/actividad_terminales.csv"
+  # Opcional: tabla DIVIPOLA del DANE con columnas cod_mpio (5 dígitos) y nombre_mpio
+  # (y opcionalmente nombre_dpto). Si no existe, se muestran solo los códigos.
+  divipola: "data/divipola/divipola_municipios_dane.csv"
+  # Opcional: eventos externos (columnas fecha, evento). Solo si se conocen 30 días antes.
+  eventos: null
+  out_dir: "models/modulo1/outputs"     # datos/, runs/, predicciones/, search/, figures/, negocio/
+
+seed: 42
+
+# ------------------------------------------------------------------ construcción de las series
+datos:
+  tipos_despacho: [ORIGEN]      # ORIGEN: pasajeros que abordan en la terminal de origen de la ruta.
+                                # TRANSITO: vehículos de paso que recogen en una terminal intermedia.
+  duplicados: eliminar          # eliminar | conservar. En la muestra, 21 % de las filas son copias
+                                # exactas y ninguna clave repetida tiene valores distintos.
+  fecha_min: null               # "2019-01-01" para recortar
+  fecha_max: null
+  factor_sobrecupo: 1.0         # pasajeros/despacho > capacidad_clase * factor -> registro imposible
+  registros_imposibles: marcar  # marcar | eliminar
+  dia_sin_terminal: imputar     # imputar | cero. Día en que la terminal de origen no reportó NADA
+                                # (falla de reporte). Si la terminal reportó otras rutas, la ruta vale 0.
+  umbral_reporte_parcial: 0.3   # día con < 30 % de la mediana de registros diarios de la terminal =
+                                # reporte incompleto (p. ej. diciembre de 2025): se trata como falla
+  atipicos:
+    ventana: 28                 # mediana móvil centrada (días)
+    umbral: 5.0                 # |log1p(y) - mediana| / (1.4826 * MAD) > umbral
+    excluir_calendario: true    # no marcar festivos, puentes, Semana Santa ni fin de año
+    tratamiento: marcar         # marcar | winsorizar (lleva el valor al límite del umbral)
+
+seleccion:
+  rutas: []                     # ["11001-05001", "05001-11001"] (origen-destino DIVIPOLA). Vacío = automático
+  n_rutas: 6                    # rutas principales (sin contar los regresos que se agreguen)
+  cobertura_min: 0.70           # fracción mínima de días con registros (el hueco de 2024 baja la cobertura)
+  incluir_regreso: true         # agrega el sentido contrario de cada ruta (se necesita para la flota)
+
+# ------------------------------------------------------------------ calendario (variables exógenas)
+# Festivos calculados con la Ley 51 de 1983 (traslado al lunes) y la fecha de Pascua.
+calendario:
+  fin_de_anio: ["12-15", "01-15"]            # MM-DD inicio, MM-DD fin (cruza el año)
+  vacaciones_escolares:                       # calendario A aproximado. VERIFICAR (MEN / secretarías)
+    - ["06-15", "07-15"]
+    - ["12-01", "01-20"]
+  receso_octubre: true                        # semana antes del festivo de octubre. VERIFICAR (Decreto 1373 de 2007)
+  pandemia:                                   # VERIFICAR fechas. El conjunto empieza el 2021-01-01: el cierre
+                                              # de 2020 no se puede estimar (descriptivo.py lo reporta)
+    cierre: ["2020-03-25", "2020-08-31"]
+    recuperacion: ["2020-09-01", "2021-12-31"]
+
+# Dirección esperada de cada hipótesis (descriptivo.py las contrasta con un GLM binomial negativo)
+hipotesis:
+  fin_semana_largo: "+"
+  dia_previo_festivo: "+"
+  festivo: "+"
+  semana_santa: "+"
+  fin_de_anio: "+"
+  vacaciones: "+"
+  receso_octubre: "+"
+  pandemia_cierre: "-"
+  pandemia_recuperacion: "-"
+
+# ------------------------------------------------------------------ partición temporal
+particion:
+  horizonte: 30
+  test_dias: 150                # últimos días = prueba. Debe incluir una temporada alta: revisen la figura
+  val_dias: 120                 # días anteriores a la prueba = validación
+  fecha_inicio_test: null       # "2023-10-01" fija la prueba por fecha (tiene prioridad sobre test_dias)
+  paso_origen: 7                # origen rodante: un pronóstico de 30 días cada 7 días en prueba
+  paso_origen_val: 1            # orígenes en validación (1 = todos los días)
+  paso_origen_train: 1
+  max_imputado: 0.2             # descarta orígenes con > 20 % de días imputados en su salida (y, en
+                                # entrenamiento, también en su entrada): hueco de 2024, diciembre de 2025
+
+ventana:
+  longitud: 28                  # rezagos (días) de entrada
+
+# ------------------------------------------------------------------ modelos
+modelo:
+  global: true                  # true: una red para todas las rutas (con embedding de ruta). false: una por ruta
+  embedding_ruta: 4
+  mlp:
+    capas: [128, 64]
+    dropout: 0.2
+    activacion: relu            # relu | gelu | tanh
+  seq:
+    tipo: gru                   # lstm | gru | cnn
+    unidades: 64
+    capas: 1
+    canales: [32, 32]           # solo cnn
+    kernel: 3                   # solo cnn
+    dropout: 0.2
+    cabeza: [64]                # MLP que combina el estado del codificador con el calendario futuro
+  lineal:
+    tipo: poisson               # poisson (GLM log-lineal) | ridge (sobre log1p)
+    alpha: 0.001
+  ets:
+    usar: true
+    tendencia: add              # add | null
+    amortiguada: true
+    historia_max: 730           # días de historia por ajuste (acelera)
+
+perdida:
+  puntual: poisson              # poisson | negbin | mse
+  cuantil: 0.9                  # cuantil alto (P90)
+  peso_cuantil: 1.0
+
+train:
+  epochs: 200
+  batch_size: 256
+  optimizer: adamw              # adamw | adam | sgd
+  lr: 0.001
+  weight_decay: 0.0001
+  momentum: 0.9                 # solo sgd
+  patience: 15                  # parada temprana sobre la pérdida de validación
+  grad_clip: 1.0
+
+search:                         # búsqueda aleatoria (Bergstra y Bengio, 2012), selección por MASE de validación
+  n_trials: 30
+  epochs: 80
+  seed: 123
+  space:
+    mlp:
+      ventana.longitud: [14, 28, 56]
+      modelo.mlp.capas: [[64], [128, 64], [256, 128], [256, 128, 64]]
+      modelo.mlp.dropout: [0.0, 0.1, 0.2, 0.4]
+      modelo.mlp.activacion: [relu, gelu]
+      train.optimizer: [adamw, sgd]
+      train.lr: [0.0003, 0.001, 0.003]
+      train.weight_decay: [0.0, 0.0001, 0.001]
+    seq:
+      ventana.longitud: [14, 28, 56]
+      modelo.seq.tipo: [lstm, gru, cnn]
+      modelo.seq.unidades: [32, 64, 128]
+      modelo.seq.capas: [1, 2]
+      modelo.seq.dropout: [0.0, 0.1, 0.2, 0.4]
+      train.optimizer: [adamw, sgd]
+      train.lr: [0.0003, 0.001, 0.003]
+      train.weight_decay: [0.0, 0.0001, 0.001]
+    lineal:                     # rejilla pequeña: se reporta igual en el presupuesto de búsqueda
+      ventana.longitud: [14, 28, 56]
+      modelo.lineal.alpha: [0.0001, 0.001, 0.01, 0.1]
+
+seeds:
+  n: 30
+  start: 0
+
+# ------------------------------------------------------------------ operación (preguntas de negocio)
+operacion:
+  # Capacidad de pasajeros sentados por clase. VERIFICAR con fichas técnicas / ficha de homologación.
+  # preparar.py reporta el P99 observado de pasajeros por despacho para contrastar.
+  capacidad:
+    BUS: 42
+    BUSETA: 30
+    MICROBUS: 19
+    CAMIONETA: 8
+    CAMPERO: 8
+    AUTOMOVIL: 4
+  ocupacion_objetivo: 0.85
+  horas_operacion: 18           # horas al día en que un vehículo puede circular
+  alistamiento_h: 0.5           # tiempo en terminal por cada salida (abordaje, aseo, revisión)
+  tiempo_viaje_h_defecto: 4.0   # si la ruta no está en `rutas`
+  rutas: {}                     # parámetros por ruta, p. ej.:
+  #  "11001-05001": {tiempo_viaje_h: 9.0, clase: BUS}
+  #  "05001-11001": {tiempo_viaje_h: 9.0, clase: BUS}
+  conductores:
+    jornada_max_dia_h: 10       # VERIFICAR: jornada máxima de conducción diaria (norma de transporte vigente)
+    jornada_max_semana_h: 42    # VERIFICAR: Ley 2101 de 2021 (reducción gradual de la jornada semanal)
+    dias_trabajo_semana: 6      # VERIFICAR: descanso obligatorio semanal (Código Sustantivo del Trabajo)
+    ausentismo: 0.05
+  costos:                       # relativos; lo que importa es la razón faltante/sobrante
+    pasajero_no_atendido: 1.0
+    vehiculo_dia_sobrante: 10.0
+  cuantil_dimensionamiento: p90 # p90 | media
+  sensibilidad: [0.9, 1.1]      # demanda real -10 % / +10 %
+
+demo:                           # modo demostración (< 2 min en CPU)
+  n_rutas: 2
+  epochs: 15
+  n_trials: 2
+  seeds: 3

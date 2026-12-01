@@ -38,11 +38,22 @@ def train_transform(img_size: int, aug: dict):
 
 
 # ---------------------------------------------------------------- dataset
+def image_root(cfg):
+    """Carpeta de imágenes a usar: la versión procesada (preprocesar.py) si existe,
+    si no, las imágenes originales."""
+    cache = resolve(cfg["paths"]["cache_dir"])
+    if (cache / "LISTO.json").exists():
+        return cache
+    print("Aviso: no hay imágenes procesadas; se leen las originales (más lento). "
+          "Corran: python models/modulo2/preprocesar.py")
+    return resolve(cfg["paths"]["data_dir"])
+
+
 class DriverDataset(Dataset):
-    def __init__(self, df: pd.DataFrame, data_dir, classes, transform):
+    def __init__(self, df: pd.DataFrame, root, classes, transform):
         self.paths = df["path"].tolist()
         self.y = [classes.index(c) for c in df["label"]]
-        self.data_dir = resolve(data_dir)
+        self.data_dir = resolve(root)
         self.transform = transform
 
     def __len__(self):
@@ -54,8 +65,14 @@ class DriverDataset(Dataset):
         return x, self.y[i]
 
 
+def split_path(cfg):
+    """Archivo de partición: paths.split_file si se define (p. ej. el aleatorio de fuga.py)."""
+    custom = cfg["paths"].get("split_file")
+    return resolve(custom) if custom else out_dir(cfg, "splits") / "split.csv"
+
+
 def load_split(cfg) -> pd.DataFrame:
-    df = pd.read_csv(out_dir(cfg, "splits") / "split.csv")
+    df = pd.read_csv(split_path(cfg))
     if cfg["_demo"]:
         k = cfg["demo"]["max_per_class"]
         df = (df.groupby(["split", "label"], group_keys=False)
@@ -73,11 +90,13 @@ def make_loaders(cfg, seed: int):
     d = cfg["data"]
     g = torch.Generator().manual_seed(seed)
     kw = dict(batch_size=d["batch_size"], num_workers=d["num_workers"],
-              pin_memory=torch.cuda.is_available(), worker_init_fn=_worker_init)
+              pin_memory=torch.cuda.is_available(), worker_init_fn=_worker_init,
+              persistent_workers=d["num_workers"] > 0)   # en Windows evita relanzar procesos cada época
+    root = image_root(cfg)
     loaders = {}
     for s in ["train", "val", "test"]:
         tf = train_transform(d["img_size"], d["augment"]) if s == "train" else eval_transform(d["img_size"])
-        ds = DriverDataset(df[df.split == s], cfg["paths"]["data_dir"], cfg["classes"], tf)
+        ds = DriverDataset(df[df.split == s], root, cfg["classes"], tf)
         loaders[s] = DataLoader(ds, shuffle=(s == "train"), generator=g if s == "train" else None, **kw)
     return loaders, df
 
@@ -179,7 +198,7 @@ def extract_features(paths, cfg, backbone: str, batch_size: int = 128) -> np.nda
     setattr(parent, attr, nn.Identity())
     net.eval().to(dev)
     df = pd.DataFrame(dict(path=list(paths), label=cfg["classes"][0]))
-    ds = DriverDataset(df, cfg["paths"]["data_dir"], cfg["classes"], eval_transform(cfg["data"]["img_size"]))
+    ds = DriverDataset(df, image_root(cfg), cfg["classes"], eval_transform(cfg["data"]["img_size"]))
     dl = DataLoader(ds, batch_size=batch_size, num_workers=cfg["data"]["num_workers"])
     out = []
     for x, _ in dl:

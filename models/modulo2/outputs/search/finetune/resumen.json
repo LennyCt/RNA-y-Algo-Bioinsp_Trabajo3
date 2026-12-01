@@ -1,0 +1,19 @@
+{
+  "modelo": "finetune",
+  "configuraciones_probadas": 20,
+  "segundos_totales": 1908.2998542785645,
+  "mejor": {
+    "model.finetune.backbone": "resnet18",
+    "train.lr": "0.001",
+    "model.finetune.backbone_lr_mult": "0.1",
+    "model.finetune.dropout": "0.2",
+    "train.weight_decay": "0.0001",
+    "data.augment.rotation_deg": "20",
+    "data.augment.color_jitter": "0.2",
+    "trial": 8,
+    "val_f1": 0.8824543942591813,
+    "epoca_mejor": 7,
+    "parametros": 11179077,
+    "segundos": 89.99988436698914
+  }
+}

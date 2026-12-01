@@ -26,22 +26,27 @@ def alert_scores(prob, classes, no_alert_classes):
 
 
 def alert_table(y_true, prob, classes, no_alert_classes, thresholds=None,
-                cost_fa=1.0, cost_miss=5.0):
-    """Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes para cada umbral."""
+                cost_fa=1.0, cost_miss=5.0, prevalence=None):
+    """Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes para cada umbral.
+
+    Con prevalence=None se usan las proporciones del conjunto evaluado. Si se da una
+    prevalencia real de distracción (p. ej. 0.05), los conteos por 1.000 se recalculan con
+    ella a partir de la sensibilidad y la especificidad, que no dependen de la prevalencia:
+      FA/1000 = 1000 (1 - pi)(1 - especificidad),  no detectadas/1000 = 1000 pi (1 - sensibilidad).
+    """
     if thresholds is None:
         thresholds = np.round(np.arange(0.05, 1.0, 0.05), 2)
     score = alert_scores(prob, classes, no_alert_classes)
     is_alert = np.isin(np.array(classes)[y_true], [c for c in classes if c not in no_alert_classes])
-    n = len(y_true)
+    pi = float(is_alert.mean()) if prevalence is None else float(prevalence)
     rows = []
     for t in thresholds:
         fire = score >= t
-        fa = int((fire & ~is_alert).sum())
-        miss = int((~fire & is_alert).sum())
-        rows.append(dict(umbral=float(t),
-                         falsas_alarmas_x1000=1000 * fa / n,
-                         no_detectadas_x1000=1000 * miss / n,
-                         sensibilidad=float((fire & is_alert).sum() / max(is_alert.sum(), 1)),
-                         especificidad=float((~fire & ~is_alert).sum() / max((~is_alert).sum(), 1)),
-                         costo_x1000=1000 * (cost_fa * fa + cost_miss * miss) / n))
+        sens = float((fire & is_alert).sum() / max(is_alert.sum(), 1))
+        spec = float((~fire & ~is_alert).sum() / max((~is_alert).sum(), 1))
+        fa = 1000 * (1 - pi) * (1 - spec)
+        miss = 1000 * pi * (1 - sens)
+        rows.append(dict(umbral=float(t), falsas_alarmas_x1000=fa, no_detectadas_x1000=miss,
+                         sensibilidad=sens, especificidad=spec,
+                         costo_x1000=cost_fa * fa + cost_miss * miss, prevalencia=pi))
     return rows

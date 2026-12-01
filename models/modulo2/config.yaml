@@ -6,6 +6,7 @@
 paths:
   data_dir: "data/Multi-Class Driver Behavior Image Dataset/Multi-Class Driver Behavior Image Dataset"
   out_dir: "models/modulo2/outputs"          # splits/, features/, models/, runs/, figures/
+  cache_dir: "models/modulo2/outputs/imagenes_256"  # imágenes procesadas (preprocesar.py); se versionan
   torch_home: "models/modulo2/outputs/weights"   # pesos preentrenados guardados en el repo (sin internet)
 
 classes: [other_activities, safe_driving, talking_phone, texting_phone, turning]
@@ -26,8 +27,10 @@ grouping:                   # agrupación por sesión/conductor (el dataset no t
 split:
   test_size: 0.15
   val_size: 0.15
+  n_intentos: 200           # repartos de grupos probados; se elige el más balanceado (clase y fuente)
 
 data:
+  cache_size: 256           # lado de las imágenes procesadas (se reescalan a cuadrado, igual que en el modelo)
   img_size: 224
   batch_size: 64
   num_workers: 4
@@ -97,8 +100,10 @@ alert:
   threshold: 0.5            # alerta si P(clases con alerta) >= umbral
   cost_false_alarm: 1.0
   cost_missed: 5.0
+  prevalencia_real: null    # null = la del conjunto de prueba; p. ej. 0.05 = 5 % de imágenes con distracción
 
 demo:                       # modo demostración (< 2 min): pocas imágenes y pocas épocas
-  max_per_class: 80
-  epochs: 2
-  img_size: 128
+  max_per_class: 100
+  epochs: 3
+  freeze_epochs: 1          # en la demo el cuerpo se descongela desde la 2.ª época
+  img_size: 160

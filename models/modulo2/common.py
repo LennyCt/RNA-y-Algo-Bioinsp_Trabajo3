@@ -57,6 +57,7 @@ def load_config(args) -> dict:
     if cfg["_demo"]:
         cfg["data"]["img_size"] = cfg["demo"]["img_size"]
         cfg["train"]["epochs"] = cfg["demo"]["epochs"]
+        cfg["model"]["finetune"]["freeze_epochs"] = cfg["demo"]["freeze_epochs"]
     os.environ.setdefault("TORCH_HOME", str(resolve(cfg["paths"]["torch_home"])))
     return cfg
 

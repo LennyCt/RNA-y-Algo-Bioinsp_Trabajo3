@@ -24,6 +24,7 @@ Salidas:
   outputs/splits/split.csv              path, label, fuente, group, split
   outputs/splits/pares_duplicados.csv   pares de duplicados estrictos y método
   outputs/splits/grupos.csv             tamaño y mezcla de clases de cada grupo
+  outputs/splits/duplicados_etiquetas_distintas.csv   casi copias con etiquetas distintas (revisar)
   outputs/splits/verificacion.json      resumen de la verificación
   outputs/figures/m2_distribucion_particiones.png
   outputs/figures/m2_ejemplos_duplicados.png
@@ -147,6 +148,38 @@ def group_split(labels, groups, frac, seed):
     return mask
 
 
+def _desbalance(mask, labels, fuentes, frac):
+    """Qué tan lejos queda una partición de las proporciones globales (0 = perfecta)."""
+    def dist(v):
+        g = pd.Series(v).value_counts(normalize=True)
+        p = pd.Series(v[mask]).value_counts(normalize=True).reindex(g.index, fill_value=0)
+        return float((p - g).abs().max())
+    return dist(labels) + 0.5 * dist(fuentes) + abs(mask.mean() - frac)
+
+
+def balanced_split(labels, fuentes, groups, scfg, seed):
+    """Prueba n_intentos repartos de grupos y conserva el más parecido a las proporciones
+    globales de clase y de fuente. Solo usa etiquetas y fuentes, nunca resultados de modelos."""
+    val_frac = scfg["val_size"] / (1 - scfg["test_size"])
+    best = None
+    for t in range(scfg.get("n_intentos", 1)):
+        test = group_split(labels, groups, scfg["test_size"], seed + t)
+        rest = np.nonzero(~test)[0]
+        val_rest = group_split(labels[rest], groups[rest], val_frac, seed + 10_000 + t)
+        val = np.zeros(len(labels), dtype=bool)
+        val[rest[val_rest]] = True
+        score = (_desbalance(test, labels, fuentes, scfg["test_size"])
+                 + _desbalance(val, labels, fuentes, scfg["val_size"]))
+        if best is None or score < best[0]:
+            best = (score, t, test, val)
+    score, t, test, val = best
+    split = np.array(["train"] * len(labels), dtype=object)
+    split[test] = "test"
+    split[val] = "val"
+    return split, {"intento_elegido": t, "intentos": scfg.get("n_intentos", 1),
+                   "desbalance": round(score, 4)}
+
+
 def main():
     args = base_parser(__doc__).parse_args()
     cfg = load_config(args)
@@ -226,17 +259,14 @@ def main():
     pdf["label_j"] = labels[pdf.j] if len(pdf) else []
     pdf.to_csv(sdir / "pares_duplicados.csv", index=False)
 
-    # Partición por grupos
+    # Partición por grupos (el reparto más balanceado entre n_intentos)
     seed = cfg["seed"]
-    test = group_split(labels, groups, scfg["test_size"], seed)
-    rest = np.nonzero(~test)[0]
-    val_frac = scfg["val_size"] / (1 - scfg["test_size"])
-    val_rest = group_split(labels[rest], groups[rest], val_frac, seed + 1)
-    split = np.array(["train"] * len(paths), dtype=object)
-    split[test] = "test"
-    split[rest[val_rest]] = "val"
+    fuentes = np.array([fuente(p) for p in paths])
+    split, info_split = balanced_split(labels, fuentes, groups, scfg, seed)
+    print(f"Reparto elegido: intento {info_split['intento_elegido']} de {info_split['intentos']} "
+          f"(desbalance = {info_split['desbalance']})")
 
-    df = pd.DataFrame(dict(path=paths, label=labels, fuente=[fuente(p) for p in paths],
+    df = pd.DataFrame(dict(path=paths, label=labels, fuente=fuentes,
                            group=groups, split=split))
     df.to_csv(sdir / "split.csv", index=False)
     ginfo = df.groupby("group").agg(n=("path", "size"), split=("split", "first"),
@@ -271,8 +301,12 @@ def main():
     dup_size = pd.Series(dup_groups).value_counts()
     verif["imagenes_con_duplicado_estricto"] = int(dup_size[dup_size > 1].sum())
     verif["grupos_de_duplicados_estrictos"] = int((dup_size > 1).sum())
-    verif["duplicados_estrictos_con_etiquetas_distintas"] = int(
-        pd.DataFrame(dict(g=dup_groups, l=labels)).groupby("g")["l"].nunique().gt(1).sum())
+    dd = pd.DataFrame(dict(grupo_dup=dup_groups, path=paths, label=labels, split=split))
+    mixed = dd.groupby("grupo_dup")["label"].transform("nunique") > 1
+    dd[mixed].sort_values(["grupo_dup", "label"]).to_csv(
+        sdir / "duplicados_etiquetas_distintas.csv", index=False)
+    verif["duplicados_estrictos_con_etiquetas_distintas"] = int(dd[mixed].grupo_dup.nunique())
+    verif["reparto"] = info_split
     verif["grupos_finales"] = int(gsize.size)
     verif["grupo_mas_grande"] = int(gsize.iloc[0])
     verif["mediana_tamano_grupo"] = float(gsize.median())

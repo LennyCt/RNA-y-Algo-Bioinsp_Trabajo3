@@ -1,0 +1,75 @@
+{
+  "archivo": "C:\\Users\\lacar\\OneDrive\\Escritorio\\RNA-y-Algo-Bioinsp_Trabajo3\\data\\supertransporte_despachos\\despachos_pasajeros_carretera.csv",
+  "registros_crudos": 1300000,
+  "variables": [
+    "terminal",
+    "clase_vehiculo",
+    "nivel_servicio",
+    "municipio_origen_ruta",
+    "municipio_destino_ruta",
+    "fecha_despacho",
+    "hora_despacho",
+    "tipo_despacho",
+    "despachos",
+    "pasajeros"
+  ],
+  "n_variables": 10,
+  "periodo_crudo": [
+    "2019-08-04",
+    "2021-12-31"
+  ],
+  "registros_usados": 823854,
+  "tipos_despacho": [
+    "ORIGEN"
+  ],
+  "duplicados": "eliminar",
+  "n_terminales": 49,
+  "n_rutas": 1601,
+  "rutas_seleccionadas": [
+    "05001-05615",
+    "19001-76001",
+    "76001-19001"
+  ],
+  "periodo_series": [
+    "2021-01-01",
+    "2021-12-29"
+  ],
+  "inconsistencias": {
+    "duplicado_exacto": 242768,
+    "fecha_invalida": 0,
+    "hora_invalida": 0,
+    "despachos_no_positivos": 0,
+    "pasajeros_invalidos": 0,
+    "pasajeros_cero": 238221,
+    "origen_igual_destino": 8790,
+    "clase_sin_capacidad": 0,
+    "sobrecupo": 7057,
+    "origen_distinto_terminal": 4022
+  },
+  "por_ruta": [
+    {
+      "ruta": "05001-05615",
+      "dias": 363,
+      "pasajeros_dia": 197.46556473829202,
+      "dias_cero": 1,
+      "dias_imputados": 0,
+      "dias_atipicos": 1
+    },
+    {
+      "ruta": "19001-76001",
+      "dias": 363,
+      "pasajeros_dia": 138.16132920110192,
+      "dias_cero": 17,
+      "dias_imputados": 26,
+      "dias_atipicos": 2
+    },
+    {
+      "ruta": "76001-19001",
+      "dias": 363,
+      "pasajeros_dia": 74.67148760330579,
+      "dias_cero": 20,
+      "dias_imputados": 11,
+      "dias_atipicos": 6
+    }
+  ]
+}

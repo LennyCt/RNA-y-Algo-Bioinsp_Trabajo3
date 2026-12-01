@@ -1,0 +1,153 @@
+paths:
+  data_dir: data/Multi-Class Driver Behavior Image Dataset/Multi-Class Driver Behavior
+    Image Dataset
+  out_dir: models/modulo2/outputs
+  cache_dir: models/modulo2/outputs/imagenes_256
+  torch_home: models/modulo2/outputs/weights
+classes:
+- other_activities
+- safe_driving
+- talking_phone
+- texting_phone
+- turning
+seed: 42
+dedup:
+  hash_size: 8
+  hamming_threshold: 2
+  check_flip: true
+  use_embeddings: true
+  cosine_threshold: 0.985
+grouping:
+  method: cluster
+  n_clusters: 150
+split:
+  test_size: 0.15
+  val_size: 0.15
+  n_intentos: 200
+data:
+  cache_size: 256
+  img_size: 224
+  batch_size: 64
+  num_workers: 4
+  augment:
+    hflip: false
+    rotation_deg: 10
+    color_jitter: 0.0
+    random_resized_crop_scale:
+    - 0.8
+    - 1.0
+model:
+  scratch:
+    channels:
+    - 64
+    - 128
+    - 256
+    - 512
+    dropout: 0.1
+  finetune:
+    backbone: resnet18
+    dropout: 0.2
+    freeze_epochs: 2
+    backbone_lr_mult: 0.1
+  baseline:
+    backbone: resnet18
+    C: 1.0
+    max_iter: 2000
+train:
+  epochs: 12
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0
+  momentum: 0.9
+  scheduler: cosine
+  label_smoothing: 0.1
+  patience: 5
+  amp: true
+search:
+  n_trials: 20
+  epochs: 12
+  seed: 123
+  space:
+    scratch:
+      train.lr:
+      - 0.0003
+      - 0.001
+      - 0.003
+      train.optimizer:
+      - adamw
+      - sgd
+      train.weight_decay:
+      - 0.0
+      - 0.0001
+      - 0.001
+      train.label_smoothing:
+      - 0.0
+      - 0.1
+      model.scratch.dropout:
+      - 0.1
+      - 0.3
+      - 0.5
+      model.scratch.channels:
+      - - 32
+        - 64
+        - 128
+      - - 32
+        - 64
+        - 128
+        - 256
+      - - 64
+        - 128
+        - 256
+        - 512
+      data.augment.rotation_deg:
+      - 0
+      - 10
+      - 20
+      data.augment.color_jitter:
+      - 0.0
+      - 0.2
+      - 0.4
+    finetune:
+      model.finetune.backbone:
+      - resnet18
+      - efficientnet_b0
+      - mobilenet_v3_large
+      train.lr:
+      - 0.0001
+      - 0.0003
+      - 0.001
+      model.finetune.backbone_lr_mult:
+      - 0.1
+      - 0.3
+      - 1.0
+      model.finetune.dropout:
+      - 0.0
+      - 0.2
+      - 0.4
+      train.weight_decay:
+      - 0.0
+      - 0.0001
+      - 0.001
+      data.augment.rotation_deg:
+      - 0
+      - 10
+      - 20
+      data.augment.color_jitter:
+      - 0.0
+      - 0.2
+      - 0.4
+seeds:
+  n: 30
+  start: 0
+alert:
+  no_alert_classes:
+  - safe_driving
+  - turning
+  threshold: 0.5
+  cost_false_alarm: 1.0
+  cost_missed: 5.0
+demo:
+  max_per_class: 100
+  epochs: 3
+  freeze_epochs: 1
+  img_size: 160

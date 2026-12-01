@@ -63,6 +63,9 @@ def main():
     best = df.iloc[0]
     best_overrides = [f"{k}={best[k]}" for k in space]
     best_cfg = apply_overrides(cfg, best_overrides)
+    if not cfg["_demo"]:
+        # mismo número de épocas (y por tanto el mismo calendario coseno) con que se evaluó
+        best_cfg["train"]["epochs"] = s["epochs"]
     best_cfg.pop("_demo", None)
     with open(sdir / "mejor_config.yaml", "w", encoding="utf-8") as f:
         yaml.safe_dump(best_cfg, f, allow_unicode=True, sort_keys=False)

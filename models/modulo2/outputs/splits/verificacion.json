@@ -1,50 +1,76 @@
 {
   "metodo": "vecino más cercano en entrenamiento para cada imagen de val/test",
-  "umbral_hamming": 6,
+  "umbral_hamming": 2,
   "imagenes_invalidas_excluidas": 10,
   "val": {
-    "n": 1,
-    "hamming_min": 8,
+    "n": 1150,
+    "hamming_min": 4,
     "n_bajo_umbral": 0,
-    "coseno_max": 0.9491046071052551,
+    "coseno_max": 0.9833658337593079,
     "n_sobre_umbral_coseno": 0
   },
   "test": {
-    "n": 1,
-    "hamming_min": 10,
+    "n": 1105,
+    "hamming_min": 4,
     "n_bajo_umbral": 0,
-    "coseno_max": 0.930797815322876,
+    "coseno_max": 0.9826493263244629,
     "n_sobre_umbral_coseno": 0
   },
   "grupos_mezclan_particiones": 0,
-  "imagenes_con_duplicado": 7059,
-  "grupos_con_mas_de_una_imagen": 76,
-  "grupos_con_etiquetas_distintas": 44,
+  "imagenes_con_duplicado_estricto": 5076,
+  "grupos_de_duplicados_estrictos": 586,
+  "duplicados_estrictos_con_etiquetas_distintas": 68,
+  "reparto": {
+    "intento_elegido": 6,
+    "intentos": 200,
+    "desbalance": 0.1101
+  },
+  "grupos_finales": 150,
+  "grupo_mas_grande": 258,
+  "mediana_tamano_grupo": 32.5,
+  "grupos_con_varias_clases": 105,
+  "fuentes": {
+    "test": {
+      "celular": 51,
+      "img_640x480": 1021,
+      "png_fecha": 33
+    },
+    "train": {
+      "celular": 342,
+      "img_640x480": 4563,
+      "png_fecha": 116
+    },
+    "val": {
+      "celular": 71,
+      "img_640x480": 1045,
+      "png_fecha": 34
+    }
+  },
   "conteo": {
     "other_activities": {
-      "test": 1,
-      "train": 1183,
-      "val": 0
+      "test": 182,
+      "train": 820,
+      "val": 182
     },
     "safe_driving": {
-      "test": 0,
-      "train": 1679,
-      "val": 0
+      "test": 276,
+      "train": 1116,
+      "val": 287
     },
     "talking_phone": {
-      "test": 0,
-      "train": 1512,
-      "val": 1
+      "test": 278,
+      "train": 985,
+      "val": 250
     },
     "texting_phone": {
-      "test": 0,
-      "train": 1561,
-      "val": 0
+      "test": 226,
+      "train": 1128,
+      "val": 207
     },
     "turning": {
-      "test": 0,
-      "train": 1339,
-      "val": 0
+      "test": 143,
+      "train": 972,
+      "val": 224
     }
   }
 }

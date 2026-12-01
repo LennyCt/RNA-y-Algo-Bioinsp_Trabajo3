@@ -1,0 +1,20 @@
+{
+  "modelo": "scratch",
+  "configuraciones_probadas": 20,
+  "segundos_totales": 4169.1122970581055,
+  "mejor": {
+    "train.lr": "0.001",
+    "train.optimizer": "adamw",
+    "train.weight_decay": "0.0",
+    "train.label_smoothing": "0.1",
+    "model.scratch.dropout": "0.1",
+    "model.scratch.channels": "[64, 128, 256, 512]",
+    "data.augment.rotation_deg": "10",
+    "data.augment.color_jitter": "0.0",
+    "trial": 8,
+    "val_f1": 0.7981406881081026,
+    "epoca_mejor": 11,
+    "parametros": 4689861,
+    "segundos": 246.34374260902405
+  }
+}

@@ -26,6 +26,11 @@ def main():
         ["train.py", "--model", args.model, "--demo", *extra],
         ["evaluar.py", "--run", f"{args.model}_demo", "--demo", *extra],
     ]
+    from common import load_config, resolve
+    cfg = load_config(args)
+    if not (resolve(cfg["paths"]["cache_dir"]) / "LISTO.json").exists():
+        print("Aviso: faltan las imágenes procesadas; la demo será lenta. "
+              "Corran antes: python models/modulo2/preprocesar.py")
     t0 = time.time()
     for s in steps:
         print(f"\n>>> python {' '.join(s)}", flush=True)

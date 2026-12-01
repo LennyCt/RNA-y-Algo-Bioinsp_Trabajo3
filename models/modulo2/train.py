@@ -8,7 +8,8 @@ Ejemplos:
 Salidas en outputs/runs/<nombre>/:
   historia.csv      pérdida y métricas por época (curvas de aprendizaje)
   metricas.json     métricas de prueba, época de parada temprana, parámetros, tiempo
-  pred_test.npz     probabilidades de prueba (para evaluate.py y el análisis de alertas)
+  pred_val.npz      probabilidades de validación (para elegir el umbral de alerta)
+  pred_test.npz     probabilidades de prueba (para evaluar.py y el análisis de alertas)
   modelo.pt         pesos del mejor modelo en validación (si --save-model)
 """
 from __future__ import annotations
@@ -119,6 +120,9 @@ def run(cfg, kind: str, seed: int, run_name: str, save_model: bool = True, verbo
     if not eval_test:            # búsqueda de hiperparámetros: nunca se mira la prueba
         save_json(base, rdir / "metricas.json")
         return base
+    yv, pv, _ = predict(model, loaders["val"], device, amp)
+    np.savez_compressed(rdir / "pred_val.npz", y=yv, prob=pv,
+                        paths=np.array(loaders["val"].dataset.paths))
     yt, pt, tloss = predict(model, loaders["test"], device, amp)
     res = classification_metrics(yt, pt, classes)
     res.update(modelo=kind, semilla=seed, epoca_mejor=best_ep, epocas_corridas=len(hist),

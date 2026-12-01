@@ -1,0 +1,62 @@
+capa,tipo,detalle,salida,parametros
+net.conv1,Conv2d,"Conv2d 7x7, 64 filtros, paso 2","(64, 112, 112)",9408
+net.bn1,BatchNorm2d,BatchNorm2d,"(64, 112, 112)",128
+net.relu,ReLU,ReLU,"(64, 112, 112)",0
+net.maxpool,MaxPool2d,MaxPool2d 3x3,"(64, 56, 56)",0
+net.layer1.0.conv1,Conv2d,"Conv2d 3x3, 64 filtros, paso 1","(64, 56, 56)",36864
+net.layer1.0.bn1,BatchNorm2d,BatchNorm2d,"(64, 56, 56)",128
+net.layer1.0.relu,ReLU,ReLU,"(64, 56, 56)",0
+net.layer1.0.conv2,Conv2d,"Conv2d 3x3, 64 filtros, paso 1","(64, 56, 56)",36864
+net.layer1.0.bn2,BatchNorm2d,BatchNorm2d,"(64, 56, 56)",128
+net.layer1.0.relu,ReLU,ReLU,"(64, 56, 56)",0
+net.layer1.1.conv1,Conv2d,"Conv2d 3x3, 64 filtros, paso 1","(64, 56, 56)",36864
+net.layer1.1.bn1,BatchNorm2d,BatchNorm2d,"(64, 56, 56)",128
+net.layer1.1.relu,ReLU,ReLU,"(64, 56, 56)",0
+net.layer1.1.conv2,Conv2d,"Conv2d 3x3, 64 filtros, paso 1","(64, 56, 56)",36864
+net.layer1.1.bn2,BatchNorm2d,BatchNorm2d,"(64, 56, 56)",128
+net.layer1.1.relu,ReLU,ReLU,"(64, 56, 56)",0
+net.layer2.0.conv1,Conv2d,"Conv2d 3x3, 128 filtros, paso 2","(128, 28, 28)",73728
+net.layer2.0.bn1,BatchNorm2d,BatchNorm2d,"(128, 28, 28)",256
+net.layer2.0.relu,ReLU,ReLU,"(128, 28, 28)",0
+net.layer2.0.conv2,Conv2d,"Conv2d 3x3, 128 filtros, paso 1","(128, 28, 28)",147456
+net.layer2.0.bn2,BatchNorm2d,BatchNorm2d,"(128, 28, 28)",256
+net.layer2.0.downsample.0,Conv2d,"Conv2d 1x1, 128 filtros, paso 2","(128, 28, 28)",8192
+net.layer2.0.downsample.1,BatchNorm2d,BatchNorm2d,"(128, 28, 28)",256
+net.layer2.0.relu,ReLU,ReLU,"(128, 28, 28)",0
+net.layer2.1.conv1,Conv2d,"Conv2d 3x3, 128 filtros, paso 1","(128, 28, 28)",147456
+net.layer2.1.bn1,BatchNorm2d,BatchNorm2d,"(128, 28, 28)",256
+net.layer2.1.relu,ReLU,ReLU,"(128, 28, 28)",0
+net.layer2.1.conv2,Conv2d,"Conv2d 3x3, 128 filtros, paso 1","(128, 28, 28)",147456
+net.layer2.1.bn2,BatchNorm2d,BatchNorm2d,"(128, 28, 28)",256
+net.layer2.1.relu,ReLU,ReLU,"(128, 28, 28)",0
+net.layer3.0.conv1,Conv2d,"Conv2d 3x3, 256 filtros, paso 2","(256, 14, 14)",294912
+net.layer3.0.bn1,BatchNorm2d,BatchNorm2d,"(256, 14, 14)",512
+net.layer3.0.relu,ReLU,ReLU,"(256, 14, 14)",0
+net.layer3.0.conv2,Conv2d,"Conv2d 3x3, 256 filtros, paso 1","(256, 14, 14)",589824
+net.layer3.0.bn2,BatchNorm2d,BatchNorm2d,"(256, 14, 14)",512
+net.layer3.0.downsample.0,Conv2d,"Conv2d 1x1, 256 filtros, paso 2","(256, 14, 14)",32768
+net.layer3.0.downsample.1,BatchNorm2d,BatchNorm2d,"(256, 14, 14)",512
+net.layer3.0.relu,ReLU,ReLU,"(256, 14, 14)",0
+net.layer3.1.conv1,Conv2d,"Conv2d 3x3, 256 filtros, paso 1","(256, 14, 14)",589824
+net.layer3.1.bn1,BatchNorm2d,BatchNorm2d,"(256, 14, 14)",512
+net.layer3.1.relu,ReLU,ReLU,"(256, 14, 14)",0
+net.layer3.1.conv2,Conv2d,"Conv2d 3x3, 256 filtros, paso 1","(256, 14, 14)",589824
+net.layer3.1.bn2,BatchNorm2d,BatchNorm2d,"(256, 14, 14)",512
+net.layer3.1.relu,ReLU,ReLU,"(256, 14, 14)",0
+net.layer4.0.conv1,Conv2d,"Conv2d 3x3, 512 filtros, paso 2","(512, 7, 7)",1179648
+net.layer4.0.bn1,BatchNorm2d,BatchNorm2d,"(512, 7, 7)",1024
+net.layer4.0.relu,ReLU,ReLU,"(512, 7, 7)",0
+net.layer4.0.conv2,Conv2d,"Conv2d 3x3, 512 filtros, paso 1","(512, 7, 7)",2359296
+net.layer4.0.bn2,BatchNorm2d,BatchNorm2d,"(512, 7, 7)",1024
+net.layer4.0.downsample.0,Conv2d,"Conv2d 1x1, 512 filtros, paso 2","(512, 7, 7)",131072
+net.layer4.0.downsample.1,BatchNorm2d,BatchNorm2d,"(512, 7, 7)",1024
+net.layer4.0.relu,ReLU,ReLU,"(512, 7, 7)",0
+net.layer4.1.conv1,Conv2d,"Conv2d 3x3, 512 filtros, paso 1","(512, 7, 7)",2359296
+net.layer4.1.bn1,BatchNorm2d,BatchNorm2d,"(512, 7, 7)",1024
+net.layer4.1.relu,ReLU,ReLU,"(512, 7, 7)",0
+net.layer4.1.conv2,Conv2d,"Conv2d 3x3, 512 filtros, paso 1","(512, 7, 7)",2359296
+net.layer4.1.bn2,BatchNorm2d,BatchNorm2d,"(512, 7, 7)",1024
+net.layer4.1.relu,ReLU,ReLU,"(512, 7, 7)",0
+net.avgpool,AdaptiveAvgPool2d,AdaptiveAvgPool2d,"(512, 1, 1)",0
+net.fc.0,Dropout,Dropout p=0.2,"(512,)",0
+net.fc.1,Linear,Linear 512->5,"(5,)",2565

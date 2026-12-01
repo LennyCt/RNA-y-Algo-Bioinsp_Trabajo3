@@ -1,0 +1,33 @@
+capa,tipo,detalle,salida,parametros
+features.0.0,Conv2d,"Conv2d 3x3, 64 filtros, paso 1","(64, 224, 224)",1728
+features.0.1,BatchNorm2d,BatchNorm2d,"(64, 224, 224)",128
+features.0.2,ReLU,ReLU,"(64, 224, 224)",0
+features.0.3,Conv2d,"Conv2d 3x3, 64 filtros, paso 1","(64, 224, 224)",36864
+features.0.4,BatchNorm2d,BatchNorm2d,"(64, 224, 224)",128
+features.0.5,ReLU,ReLU,"(64, 224, 224)",0
+features.0.6,MaxPool2d,MaxPool2d 2x2,"(64, 112, 112)",0
+features.1.0,Conv2d,"Conv2d 3x3, 128 filtros, paso 1","(128, 112, 112)",73728
+features.1.1,BatchNorm2d,BatchNorm2d,"(128, 112, 112)",256
+features.1.2,ReLU,ReLU,"(128, 112, 112)",0
+features.1.3,Conv2d,"Conv2d 3x3, 128 filtros, paso 1","(128, 112, 112)",147456
+features.1.4,BatchNorm2d,BatchNorm2d,"(128, 112, 112)",256
+features.1.5,ReLU,ReLU,"(128, 112, 112)",0
+features.1.6,MaxPool2d,MaxPool2d 2x2,"(128, 56, 56)",0
+features.2.0,Conv2d,"Conv2d 3x3, 256 filtros, paso 1","(256, 56, 56)",294912
+features.2.1,BatchNorm2d,BatchNorm2d,"(256, 56, 56)",512
+features.2.2,ReLU,ReLU,"(256, 56, 56)",0
+features.2.3,Conv2d,"Conv2d 3x3, 256 filtros, paso 1","(256, 56, 56)",589824
+features.2.4,BatchNorm2d,BatchNorm2d,"(256, 56, 56)",512
+features.2.5,ReLU,ReLU,"(256, 56, 56)",0
+features.2.6,MaxPool2d,MaxPool2d 2x2,"(256, 28, 28)",0
+features.3.0,Conv2d,"Conv2d 3x3, 512 filtros, paso 1","(512, 28, 28)",1179648
+features.3.1,BatchNorm2d,BatchNorm2d,"(512, 28, 28)",1024
+features.3.2,ReLU,ReLU,"(512, 28, 28)",0
+features.3.3,Conv2d,"Conv2d 3x3, 512 filtros, paso 1","(512, 28, 28)",2359296
+features.3.4,BatchNorm2d,BatchNorm2d,"(512, 28, 28)",1024
+features.3.5,ReLU,ReLU,"(512, 28, 28)",0
+features.3.6,MaxPool2d,MaxPool2d 2x2,"(512, 14, 14)",0
+pool,AdaptiveAvgPool2d,AdaptiveAvgPool2d,"(512, 1, 1)",0
+head.0,Flatten,Flatten,"(512,)",0
+head.1,Dropout,Dropout p=0.1,"(512,)",0
+head.2,Linear,Linear 512->5,"(5,)",2565
