@@ -1,0 +1,50 @@
+{
+  "metodo": "vecino más cercano en entrenamiento para cada imagen de val/test",
+  "umbral_hamming": 6,
+  "imagenes_invalidas_excluidas": 10,
+  "val": {
+    "n": 1,
+    "hamming_min": 8,
+    "n_bajo_umbral": 0,
+    "coseno_max": 0.9491046071052551,
+    "n_sobre_umbral_coseno": 0
+  },
+  "test": {
+    "n": 1,
+    "hamming_min": 10,
+    "n_bajo_umbral": 0,
+    "coseno_max": 0.930797815322876,
+    "n_sobre_umbral_coseno": 0
+  },
+  "grupos_mezclan_particiones": 0,
+  "imagenes_con_duplicado": 7059,
+  "grupos_con_mas_de_una_imagen": 76,
+  "grupos_con_etiquetas_distintas": 44,
+  "conteo": {
+    "other_activities": {
+      "test": 1,
+      "train": 1183,
+      "val": 0
+    },
+    "safe_driving": {
+      "test": 0,
+      "train": 1679,
+      "val": 0
+    },
+    "talking_phone": {
+      "test": 0,
+      "train": 1512,
+      "val": 1
+    },
+    "texting_phone": {
+      "test": 0,
+      "train": 1561,
+      "val": 0
+    },
+    "turning": {
+      "test": 0,
+      "train": 1339,
+      "val": 0
+    }
+  }
+}

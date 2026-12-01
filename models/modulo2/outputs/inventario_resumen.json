@@ -1,0 +1,34 @@
+{
+  "total_imagenes": 7276,
+  "imagenes_invalidas_excluidas": 10,
+  "por_clase": {
+    "other_activities": 1184,
+    "safe_driving": 1679,
+    "talking_phone": 1513,
+    "texting_phone": 1561,
+    "turning": 1339
+  },
+  "resoluciones": {
+    "640x480": 6629,
+    "683x384": 183,
+    "3072x4096": 182,
+    "2460x3280": 135,
+    "4096x3072": 80,
+    "4032x3024": 32,
+    "720x1280": 8,
+    "629x863": 1,
+    "622x783": 1,
+    "621x794": 1
+  },
+  "modos_color": {
+    "RGB": 7076,
+    "RGBA": 200
+  },
+  "brillo_medio_por_clase": {
+    "other_activities": 0.388,
+    "safe_driving": 0.367,
+    "talking_phone": 0.365,
+    "texting_phone": 0.36,
+    "turning": 0.373
+  }
+}

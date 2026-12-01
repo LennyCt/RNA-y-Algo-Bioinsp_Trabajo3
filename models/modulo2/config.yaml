@@ -1,0 +1,104 @@
+# Configuración del Módulo 2: clasificación de conducción distractiva.
+# Las rutas relativas se resuelven desde la raíz del repositorio (dos niveles arriba de models/modulo2/).
+# Cualquier valor se puede cambiar sin editar este archivo:
+#   python models/modulo2/train.py --model finetune --set train.lr=0.0005 train.epochs=20
+
+paths:
+  data_dir: "data/Multi-Class Driver Behavior Image Dataset/Multi-Class Driver Behavior Image Dataset"
+  out_dir: "models/modulo2/outputs"          # splits/, features/, models/, runs/, figures/
+  torch_home: "models/modulo2/outputs/weights"   # pesos preentrenados guardados en el repo (sin internet)
+
+classes: [other_activities, safe_driving, talking_phone, texting_phone, turning]
+
+seed: 42
+
+dedup:
+  hash_size: 8              # pHash de 8x8 = 64 bits
+  hamming_threshold: 2      # distancia <= umbral => duplicado estricto (6 unía cuadros distintos de una sesión)
+  check_flip: true          # compara también contra la versión espejada (aumento típico)
+  use_embeddings: true      # además del pHash, similitud coseno de features de una CNN preentrenada
+  cosine_threshold: 0.985   # duplicado estricto por embeddings (0.95 unía conductores en acciones distintas)
+
+grouping:                   # agrupación por sesión/conductor (el dataset no trae id de conductor)
+  method: cluster           # cluster | none
+  n_clusters: 150           # Ward sobre embeddings; más grupos = grupos más pequeños
+
+split:
+  test_size: 0.15
+  val_size: 0.15
+
+data:
+  img_size: 224
+  batch_size: 64
+  num_workers: 4
+  augment:                  # solo se aplica a entrenamiento
+    hflip: false            # espejar pasa el volante de derecha (Bangladés) a izquierda (Colombia):
+                            # puede ayudar a generalizar, pero cámbienlo solo como experimento documentado
+    rotation_deg: 10
+    color_jitter: 0.2
+    random_resized_crop_scale: [0.8, 1.0]
+
+model:
+  # scratch: CNN propia | finetune: red preentrenada con ajuste fino
+  scratch:
+    channels: [32, 64, 128, 256]
+    dropout: 0.3
+  finetune:
+    backbone: resnet18      # resnet18 | resnet50 | mobilenet_v3_large | efficientnet_b0
+    dropout: 0.2
+    freeze_epochs: 2        # primeras épocas solo entrena la cabeza
+    backbone_lr_mult: 0.1   # tasa de aprendizaje del cuerpo = lr * este factor
+  baseline:
+    backbone: resnet18      # extractor congelado para la regresión logística
+    C: 1.0
+    max_iter: 2000
+
+train:
+  epochs: 30
+  optimizer: adamw          # adamw | sgd
+  lr: 0.001
+  weight_decay: 0.0001
+  momentum: 0.9             # solo sgd
+  scheduler: cosine         # cosine | none
+  label_smoothing: 0.0
+  patience: 5               # parada temprana sobre F1 macro de validación
+  amp: true
+
+search:                     # búsqueda aleatoria (Bergstra y Bengio, 2012), seleccionando por F1 macro de validación
+  n_trials: 20
+  epochs: 12
+  seed: 123
+  space:
+    scratch:
+      train.lr: [0.0003, 0.001, 0.003]
+      train.optimizer: [adamw, sgd]
+      train.weight_decay: [0.0, 0.0001, 0.001]
+      train.label_smoothing: [0.0, 0.1]
+      model.scratch.dropout: [0.1, 0.3, 0.5]
+      model.scratch.channels: [[32, 64, 128], [32, 64, 128, 256], [64, 128, 256, 512]]
+      data.augment.rotation_deg: [0, 10, 20]
+      data.augment.color_jitter: [0.0, 0.2, 0.4]
+    finetune:
+      model.finetune.backbone: [resnet18, efficientnet_b0, mobilenet_v3_large]
+      train.lr: [0.0001, 0.0003, 0.001]
+      model.finetune.backbone_lr_mult: [0.1, 0.3, 1.0]
+      model.finetune.dropout: [0.0, 0.2, 0.4]
+      train.weight_decay: [0.0, 0.0001, 0.001]
+      data.augment.rotation_deg: [0, 10, 20]
+      data.augment.color_jitter: [0.0, 0.2, 0.4]
+
+seeds:
+  n: 30
+  start: 0
+
+alert:
+  # Clases que NO disparan alerta. "turning" es una maniobra normal de conducción.
+  no_alert_classes: [safe_driving, turning]
+  threshold: 0.5            # alerta si P(clases con alerta) >= umbral
+  cost_false_alarm: 1.0
+  cost_missed: 5.0
+
+demo:                       # modo demostración (< 2 min): pocas imágenes y pocas épocas
+  max_per_class: 80
+  epochs: 2
+  img_size: 128

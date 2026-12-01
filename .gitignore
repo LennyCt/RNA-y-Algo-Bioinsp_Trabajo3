@@ -1,0 +1,58 @@
+# ── Entorno virtual ─────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Datos crudos (pesados, se trabajan en local) ─
+data/
+# Si quieren subir algo puntual de data/, p. ej. un README:
+# !data/README.md
+
+# ── Salidas pesadas de los módulos ──────────────
+# Se ignoran los artefactos grandes y se conservan los ligeros
+# (splits/*.csv, figures/*.png, *.json de resumen).
+models/*/outputs/features/
+models/*/outputs/models/
+models/*/outputs/runs/
+models/*/outputs/weights/
+models/*/outputs/cache/
+
+# Pesos y tensores en cualquier parte
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.h5
+
+# Logs de entrenamiento
+runs/
+lightning_logs/
+wandb/
+mlruns/
+*.log
+
+# ── Python ──────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Jupyter ─────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Editores / sistema operativo ────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Secretos ────────────────────────────────────
+.env

@@ -1,0 +1,30 @@
+# Entorno único para los 3 módulos y la aplicación web.  Python 3.12 (no 3.13/3.14).
+# PyTorch se instala APARTE y ANTES (ver README.md): torch==2.7.1 y torchvision==0.22.1
+# desde el índice cu128 (obligatorio para GPU RTX 50xx).
+# Cuando el entorno funcione en todas las máquinas, congelen versiones con:
+#   pip freeze > requirements-lock.txt
+
+# --- base (todos los módulos)
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.5.2
+matplotlib==3.9.2
+PyYAML==6.0.2
+joblib==1.4.2
+pyarrow==18.1.0          # leer/guardar parquet (datos procesados del módulo 1)
+
+# --- módulo 1: series de tiempo
+statsmodels==0.14.4      # SARIMA, suavizamiento exponencial, descomposición STL
+
+# --- módulo 2: imágenes
+Pillow==10.4.0
+# torch==2.7.1 y torchvision==0.22.1 -> instalados aparte con el índice cu128
+
+# --- módulo 3: recomendación
+umap-learn==0.5.7        # proyección 2D de embeddings (alternativa: t-SNE de scikit-learn)
+
+# --- aplicación web
+streamlit==1.40.2
+
+# --- notebooks (opcional)
+ipykernel==6.29.5
