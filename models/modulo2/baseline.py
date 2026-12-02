@@ -21,7 +21,6 @@ from common import base_parser, load_config, out_dir, save_json, set_seed
 from metricas import classification_metrics
 from nets import extract_features, load_split
 
-C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0]
 
 
 def main():
@@ -29,6 +28,7 @@ def main():
     cfg = load_config(args)
     set_seed(cfg["seed"])
     bcfg, classes = cfg["model"]["baseline"], cfg["classes"]
+    C_GRID = bcfg["C_grid"]
     df = load_split(cfg)
     name = f"baseline_{bcfg['backbone']}{'_demo' if cfg['_demo'] else ''}"
     rdir = out_dir(cfg, "runs", name)

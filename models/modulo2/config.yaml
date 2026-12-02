@@ -53,7 +53,7 @@ model:
     backbone_lr_mult: 0.1   # tasa de aprendizaje del cuerpo = lr * este factor
   baseline:
     backbone: resnet18      # extractor congelado para la regresión logística
-    C: 1.0
+    C_grid: [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.1, 1.0, 10.0]   # se elige en validación
     max_iter: 2000
 
 train:
