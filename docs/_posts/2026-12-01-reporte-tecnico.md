@@ -2122,6 +2122,8 @@ afirmaciones, y las fuentes las confirmaron:
   de prueba de 0,868, frente a 0,889 en la GPU del equipo. La diferencia viene de que las
   operaciones en GPU no son deterministas, y queda dentro del rango de las 30 semillas (0,841–0,922).
   No es un error, pero muestra que "misma semilla" no garantiza el mismo número en otro hardware.
+  Lo mismo pasa con el ajuste fino del módulo 2: reentrenado en CPU obtiene F1 macro de prueba de
+  0,881, frente a 0,898 del modelo original, dentro del rango de sus 30 semillas (0,847–0,901).
 
 # Referencias
 

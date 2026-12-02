@@ -163,7 +163,9 @@ Los modelos finales se versionan (con `git add -f`, porque `.gitignore` excluye 
 | 3 | `models/modulo3/outputs/runs/dos_torres/modelo.pt` | `pipeline.py` |
 
 Los modelos de los módulos 1 y 2 se reentrenaron en CPU con la misma configuración y semilla porque
-los originales (GPU) no estaban en el repositorio. Las métricas cambian un poco por el hardware
+los originales (GPU) no estaban en el repositorio. MASE de prueba del MLP: 0,868 (0,889 en GPU);
+F1 macro de prueba del ajuste fino: 0,881 (0,898 en GPU). Si el equipo tiene los modelos originales,
+basta con reemplazar estos archivos. Las métricas cambian un poco por el hardware
 (sección 8 del reporte), dentro del rango de las 30 semillas. Las tablas y figuras del reporte son
 las de las corridas originales.
 
