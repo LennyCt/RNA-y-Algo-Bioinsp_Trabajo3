@@ -1,0 +1,83 @@
+{
+  "accuracy": 0.8832579185520362,
+  "f1_macro": 0.880998496796121,
+  "por_clase": {
+    "other_activities": {
+      "precision": 0.7606382978723404,
+      "recall": 0.7857142857142857,
+      "f1": 0.772972972972973,
+      "soporte": 182
+    },
+    "safe_driving": {
+      "precision": 0.8338870431893688,
+      "recall": 0.9094202898550725,
+      "f1": 0.8700173310225303,
+      "soporte": 276
+    },
+    "talking_phone": {
+      "precision": 0.9787234042553191,
+      "recall": 0.8273381294964028,
+      "f1": 0.8966861598440545,
+      "soporte": 278
+    },
+    "texting_phone": {
+      "precision": 0.9644444444444444,
+      "recall": 0.9601769911504425,
+      "f1": 0.9623059866962306,
+      "soporte": 226
+    },
+    "turning": {
+      "precision": 0.8653846153846154,
+      "recall": 0.9440559440559441,
+      "f1": 0.903010033444816,
+      "soporte": 143
+    }
+  },
+  "matriz_confusion": [
+    [
+      143,
+      24,
+      5,
+      5,
+      5
+    ],
+    [
+      16,
+      251,
+      0,
+      3,
+      6
+    ],
+    [
+      18,
+      20,
+      230,
+      0,
+      10
+    ],
+    [
+      5,
+      4,
+      0,
+      217,
+      0
+    ],
+    [
+      6,
+      2,
+      0,
+      0,
+      135
+    ]
+  ],
+  "modelo": "finetune",
+  "semilla": 42,
+  "epoca_mejor": 8,
+  "epocas_corridas": 12,
+  "val_f1_mejor": 0.863795591421846,
+  "test_loss": 0.3487558720877807,
+  "parametros_entrenables": 11179077,
+  "segundos_entrenamiento": 4059.62203168869,
+  "demo": false,
+  "backbone": "resnet18"
+}

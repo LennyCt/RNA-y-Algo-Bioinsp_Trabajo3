@@ -1,0 +1,15 @@
+{
+  "hhi_lugares_por_modelo": {
+    "Aleatorio": 0.20386809659978822,
+    "Contenido (preferencias)": 0.2972957843718075,
+    "Dos torres (red neuronal)": 0.44915542825688415,
+    "ItemKNN": 0.2630277698734425,
+    "Popularidad": 0.5495244181761356,
+    "iALS": 0.4414211009987451
+  },
+  "supuestos": {
+    "usuarios_por_campana": 300,
+    "tasa_clic_a_viaje": 0.05,
+    "cupos_por_lugar": 120
+  }
+}

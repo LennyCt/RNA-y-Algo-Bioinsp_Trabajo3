@@ -16,6 +16,7 @@ models/*/outputs/models/
 models/*/outputs/runs/
 models/*/outputs/weights/
 models/*/outputs/cache/
+models/*/outputs/demo/
 
 # Pesos y tensores en cualquier parte
 *.pt

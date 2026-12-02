@@ -1,0 +1,5 @@
+capa,tipo,dimensiones,parametros
+emb_u,Embedding,1000 ids -> 32,32000
+emb_i,Embedding,5 ids -> 32,160
+torre_u.0,Linear,44 -> 64,2880
+torre_i.0,Linear,48 -> 64,3136

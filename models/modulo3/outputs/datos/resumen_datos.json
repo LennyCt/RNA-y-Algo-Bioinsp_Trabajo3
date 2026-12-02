@@ -1,0 +1,104 @@
+{
+  "fuente": "Mehra, A. (s. f.). Travel Recommendation Dataset [Kaggle]",
+  "calidad": {
+    "destinos": {
+      "filas": 1000,
+      "columnas": [
+        "DestinationID",
+        "Name",
+        "State",
+        "Type",
+        "Popularity",
+        "BestTimeToVisit"
+      ],
+      "nulos": 0,
+      "filas_duplicadas": 0
+    },
+    "usuarios": {
+      "filas": 999,
+      "columnas": [
+        "UserID",
+        "Name",
+        "Email",
+        "Preferences",
+        "Gender",
+        "NumberOfAdults",
+        "NumberOfChildren"
+      ],
+      "nulos": 0,
+      "filas_duplicadas": 0
+    },
+    "historial": {
+      "filas": 999,
+      "columnas": [
+        "HistoryID",
+        "UserID",
+        "DestinationID",
+        "VisitDate",
+        "ExperienceRating"
+      ],
+      "nulos": 0,
+      "filas_duplicadas": 0,
+      "usuarios_inexistentes": 0,
+      "destinos_inexistentes": 0,
+      "pares_repetidos": 0
+    },
+    "resenas": {
+      "filas": 999,
+      "columnas": [
+        "ReviewID",
+        "DestinationID",
+        "UserID",
+        "Rating",
+        "ReviewText"
+      ],
+      "nulos": 0,
+      "filas_duplicadas": 0,
+      "usuarios_inexistentes": 0,
+      "destinos_inexistentes": 0,
+      "pares_repetidos": 0
+    }
+  },
+  "usuarios_registrados": 999,
+  "destinos_catalogo": 1000,
+  "lugares_distintos": 5,
+  "interacciones_filas": 1998,
+  "interacciones_historial": 999,
+  "interacciones_resenas": 999,
+  "pares_usuario_destino_unicos": 1998,
+  "pares_en_historial_y_resena": 0,
+  "usuarios_con_interacciones": 858,
+  "destinos_con_interacciones": 866,
+  "densidad_matriz": 0.002,
+  "escala_calificacion": [
+    1,
+    5
+  ],
+  "media_calificacion": 2.963963963963964,
+  "estructura": {
+    "destino_nombre_ciclo_5": true,
+    "destino_lugares_distintos": 5,
+    "destino_tipo_estado_temporada_determinados_por_nombre": true,
+    "usuario_preferencias_ciclo_3": true,
+    "usuario_nombres_distintos": 20,
+    "usuario_correos_distintos": 20,
+    "usuario_correo_igual_a_nombre": true,
+    "historial_fechas_distintas": [
+      "2024-01-01",
+      "2024-02-15",
+      "2024-03-20"
+    ],
+    "historial_fecha_ciclo_3": true,
+    "resena_textos_distintos": [
+      "A historical wonder",
+      "Incredible monument!",
+      "Loved the beaches!"
+    ],
+    "resena_texto_ciclo_3": true,
+    "resenas_playa_en_destinos_no_playa": 268,
+    "popularidad_min_max": [
+      7.504499933755479,
+      9.499811031053753
+    ]
+  }
+}

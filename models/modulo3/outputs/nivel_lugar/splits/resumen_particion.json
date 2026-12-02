@@ -1,0 +1,29 @@
+{
+  "train": {
+    "interacciones": 778,
+    "usuarios": 729,
+    "items": 5
+  },
+  "val": {
+    "interacciones": 174,
+    "usuarios": 174,
+    "items": 5
+  },
+  "test": {
+    "interacciones": 463,
+    "usuarios": 463,
+    "items": 5
+  },
+  "test_nuevos": {
+    "interacciones": 229,
+    "usuarios": 129,
+    "items": 5
+  },
+  "usuarios_prueba_por_n_train": {
+    "1": 418,
+    "2": 41,
+    "3": 4
+  },
+  "items_prueba_nunca_vistos_en_train": 0,
+  "verificacion_sin_fuga": "ok: ningún par usuario-destino de val/prueba está en entrenamiento; ningún usuario nuevo aparece en entrenamiento"
+}

@@ -1,0 +1,6 @@
+capa,tipo,dimensiones,parametros
+emb,Embedding,6 rutas → 4,24
+cuerpo.0,Linear,558 → 64,35776
+cuerpo.1,GELU,,0
+cuerpo.2,Dropout,,0
+salida.lin,Linear,64 → 60,3900

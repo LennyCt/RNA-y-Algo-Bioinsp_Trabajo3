@@ -52,6 +52,10 @@ def main():
     figs = out_dir(cfg, "figures")
     pre = "m2_" + args.run.replace("/", "_")
     data_dir = resolve(cfg["paths"]["data_dir"])
+    if not data_dir.exists():
+        # clon limpio sin las imágenes originales: se usan las versionadas de 256 x 256
+        # (misma ruta relativa <clase>/<archivo>), para que todo corra sin internet
+        data_dir = resolve(cfg["paths"]["cache_dir"])
 
     z = np.load(rdir / "pred_test.npz", allow_pickle=True)
     y, prob, paths = z["y"], z["prob"], z["paths"]

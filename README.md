@@ -125,7 +125,8 @@ data/
 │   └── despachos_pasajeros_carretera_muestra.csv   # primeras 1.000 filas (formato)
 ├── divipola/                                       # módulo 1, opcional (DANE)
 │   └── divipola_municipios_dane.csv
-└── ...  (módulo 3)
+└── travel_recommendation/                         # módulo 3, opcional (Kaggle, 4 CSV); los datos
+                                                    # procesados ya están en models/modulo3/outputs/datos/
 ```
 
 Las versiones procesadas que usan los modelos se guardan dentro de cada módulo
@@ -139,6 +140,34 @@ Cada módulo tiene su propio README con el orden de ejecución y el comando de d
 
 - Módulo 1: [`models/modulo1/README.md`](models/modulo1/README.md) — demo: `python models/modulo1/demo.py`
 - Módulo 2: [`models/modulo2/README.md`](models/modulo2/README.md) — demo: `python models/modulo2/demo.py`
+- Módulo 3: [`models/modulo3/README.md`](models/modulo3/README.md) — demo: `python models/modulo3/demo.py`
+  (experimento completo en ~2 min de CPU: `python models/modulo3/pipeline.py`)
+
+### Aplicación web (un solo comando)
+
+```bash
+streamlit run app/app.py
+```
+
+Usa los modelos guardados de los tres módulos, sin reentrenar. Instrucciones para publicarla en
+Streamlit Community Cloud: [`app/README.md`](app/README.md).
+
+### Modelos guardados
+
+Los modelos finales se versionan (con `git add -f`, porque `.gitignore` excluye `outputs/runs/`):
+
+| Módulo | Archivo | Origen |
+|---|---|---|
+| 1 | `models/modulo1/outputs/runs/mlp/modelo.pt` y `runs/seq/modelo.pt` | `train.py` con `outputs/search/<red>/mejor_config.yaml`, semilla 42, reentrenados en CPU |
+| 2 | `models/modulo2/outputs/runs/finetune/modelo.pt` | `train.py --model finetune` con `outputs/search/finetune/mejor_config.yaml`, semilla 42, reentrenado en CPU |
+| 3 | `models/modulo3/outputs/runs/dos_torres/modelo.pt` | `pipeline.py` |
+
+Los modelos de los módulos 1 y 2 se reentrenaron en CPU con la misma configuración y semilla porque
+los originales (GPU) no estaban en el repositorio. MASE de prueba del MLP: 0,868 (0,889 en GPU);
+F1 macro de prueba del ajuste fino: 0,881 (0,898 en GPU). Si el equipo tiene los modelos originales,
+basta con reemplazar estos archivos. Las métricas cambian un poco por el hardware
+(sección 8 del reporte), dentro del rango de las 30 semillas. Las tablas y figuras del reporte son
+las de las corridas originales.
 
 ## 4. Semillas
 

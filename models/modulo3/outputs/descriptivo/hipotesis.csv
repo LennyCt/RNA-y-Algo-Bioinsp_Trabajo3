@@ -1,0 +1,10 @@
+id,hipotesis,prueba,chi2,gl,p_chi2,V_cramer,tasa_coincidencia,tasa_esperada_azar,p_binomial,confirmada,media_coincide,media_no_coincide,p,rho,H,medias,usuarios_con_2_o_mas,frac_pares_mismo_tipo,esperado_azar,p_valor_permutacion,resenas_playa_en_no_playa
+H1,Los usuarios interactúan con destinos del tipo que declaran preferir,chi-cuadrado de independencia Preferences x Type; binomial de la tasa de coincidencia,18.346011435124986,8.0,0.01877683226710837,0.06775761176970437,0.42342342342342343,0.4,0.01745417676626823,True,,,,,,,,,,,
+H2,La calificación es mayor si el destino coincide con la preferencia,Mann-Whitney U (unilateral),,,,,,,,False,2.9397163120567376,2.9817708333333335,0.7458409347394569,,,,,,,,
+H3,Los destinos con mayor 'Popularity' reciben más interacciones,correlación de Spearman,,,,,,,,False,,,0.7207194594883477,-0.011318855534351776,,,,,,,
+H4,Los destinos con mayor 'Popularity' reciben mejores calificaciones,correlación de Spearman,,,,,,,,False,,,0.13927321466761716,0.03308852319489609,,,,,,,
+H5a,La calificación depende del tipo de destino,Kruskal-Wallis,,,,,,,,False,,,0.7386722593253797,,1.9841610743569136,"{'Adventure': 2.9644549763033177, 'Beach': 2.973684210526316, 'City': 2.9414893617021276, 'Historical': 3.036764705882353, 'Nature': 2.9029126213592233}",,,,,
+H5b,La calificación depende del género,Kruskal-Wallis,,,,,,,,False,,,0.4930550041354871,,0.4698525632996809,"{'Female': 2.9426877470355732, 'Male': 2.9858012170385395}",,,,,
+H5c,La calificación depende del número de niños,Kruskal-Wallis,,,,,,,,False,,,0.7314874193427847,,0.6253505142152088,"{'0': 2.931185944363104, '1': 2.9908536585365852, '2': 2.9711684370257965}",,,,,
+H6,Un mismo usuario repite el tipo de destino más que el azar,permutación (2.000) de la fracción de pares del mismo usuario con igual tipo,,,,,,,,False,,,,,,,606.0,0.20321931589537223,0.20006036217303824,0.376,
+H7,El texto de la reseña corresponde al tipo de destino reseñado,chi-cuadrado texto x Type,3.6946448419086,,,,,,,False,,,0.8835697351602294,,,,,,,,268.0

@@ -1,0 +1,22 @@
+{
+  "metodo": "búsqueda aleatoria",
+  "configuraciones": 30,
+  "tiempo_total_s": 14.083061933517456,
+  "mejor": {
+    "trial": 20,
+    "model.emb_dim": "8",
+    "model.out_dim": "32",
+    "model.hidden": "[64]",
+    "model.dropout": "0.5",
+    "model.p_id_desconocido": "0.5",
+    "train.loss": "softmax",
+    "train.n_neg": "8",
+    "train.lr": "0.01",
+    "train.weight_decay": "1e-05",
+    "ndcg_val": 0.007928929445808105,
+    "loss_val": 5.635128021240234,
+    "mejor_epoca": 1,
+    "parametros": 23104,
+    "tiempo_s": 0.21529293060302734
+  }
+}

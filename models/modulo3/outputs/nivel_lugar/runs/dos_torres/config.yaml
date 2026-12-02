@@ -1,0 +1,123 @@
+paths:
+  raw_dir: data/travel_recommendation
+  datos_dir: models/modulo3/outputs/datos
+  out_dir: models/modulo3/outputs
+seed: 42
+data:
+  fuentes:
+  - historial
+  - resenas
+  min_rating: 1
+  nivel_item: lugar
+split:
+  frac_usuarios_nuevos: 0.15
+eval:
+  k: 1
+  k_lista:
+  - 1
+  - 2
+  - 3
+  umbral_pocas: 1
+  n_bootstrap: 2000
+referencia:
+  popularidad:
+    desempate: atributo
+  itemknn:
+    k_vecinos:
+    - 5
+    - 20
+    - 50
+    - 200
+    shrink:
+    - 0
+    - 10
+  ials:
+    factores:
+    - 8
+    - 16
+    - 32
+    - 64
+    reg:
+    - 0.01
+    - 0.1
+    - 1.0
+    alpha:
+    - 1
+    - 10
+    - 40
+    iteraciones: 15
+model:
+  emb_dim: 32
+  out_dim: 64
+  hidden: []
+  dropout: 0.0
+  usar_ids: true
+  p_id_desconocido: 0.2
+train:
+  loss: bce
+  n_neg: 8
+  epochs: 60
+  batch_size: 256
+  optimizer: adamw
+  lr: 0.01
+  weight_decay: 0.0
+  patience: 10
+  criterio_parada: loss
+search:
+  n_trials: 30
+  seed: 123
+  space:
+    model.emb_dim:
+    - 8
+    - 16
+    - 32
+    - 64
+    model.out_dim:
+    - 16
+    - 32
+    - 64
+    model.hidden:
+    - []
+    - - 64
+    - - 128
+      - 64
+    model.dropout:
+    - 0.0
+    - 0.2
+    - 0.5
+    model.p_id_desconocido:
+    - 0.0
+    - 0.2
+    - 0.5
+    train.loss:
+    - bce
+    - bpr
+    - softmax
+    train.n_neg:
+    - 1
+    - 4
+    - 8
+    train.lr:
+    - 0.0003
+    - 0.001
+    - 0.003
+    - 0.01
+    train.weight_decay:
+    - 0.0
+    - 1.0e-05
+    - 0.0001
+seeds:
+  n: 30
+  start: 0
+negocio:
+  usuarios_por_campana: 300
+  tasa_clic_a_viaje: 0.05
+  cupos_por_lugar: 120
+control_positivo:
+  prob_preferencia: 0.8
+  beta_popularidad: 2.0
+  seed: 7
+demo:
+  epochs: 15
+  n_trials: 3
+  n_seeds: 3

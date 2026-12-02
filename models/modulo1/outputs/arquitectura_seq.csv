@@ -1,0 +1,7 @@
+capa,tipo,dimensiones,parametros
+emb,Embedding,6 rutas → 4,24
+enc,GRU,19 → 128 (1 capa),57216
+cabeza.0,Linear,672 → 64,43072
+cabeza.1,ReLU,,0
+cabeza.2,Dropout,,0
+salida.lin,Linear,64 → 60,3900

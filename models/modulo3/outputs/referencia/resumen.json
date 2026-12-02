@@ -1,0 +1,49 @@
+{
+  "presupuesto": {
+    "ItemKNN": {
+      "configuraciones": 8,
+      "tiempo_s": 0.31487011909484863,
+      "mejor": {
+        "k_vecinos": 20,
+        "shrink": 0
+      }
+    },
+    "iALS": {
+      "configuraciones": 36,
+      "tiempo_s": 13.895260334014893,
+      "mejor": {
+        "factores": 8,
+        "reg": 0.01,
+        "alpha": 10,
+        "iteraciones": 15
+      }
+    },
+    "Aleatorio": {
+      "configuraciones": 1,
+      "tiempo_s": 0.0,
+      "mejor": {}
+    },
+    "Popularidad": {
+      "configuraciones": 1,
+      "tiempo_s": 0.0,
+      "mejor": {}
+    },
+    "Contenido (preferencias)": {
+      "configuraciones": 1,
+      "tiempo_s": 0.0,
+      "mejor": {}
+    }
+  },
+  "hp": {
+    "itemknn": {
+      "k_vecinos": 20,
+      "shrink": 0
+    },
+    "ials": {
+      "factores": 8,
+      "reg": 0.01,
+      "alpha": 10,
+      "iteraciones": 15
+    }
+  }
+}
