@@ -9,7 +9,8 @@ Desde Python (app):
   r = Recomendador()                        # carga outputs/runs/dos_torres/modelo.pt
   r.para_usuario(191, k=10)                 # DataFrame con los K destinos y su puntaje
   r.historial(191)                          # historial del usuario
-  r.para_perfil(["Beaches", "Historical"], "Male", 2, 0, k=10)   # usuario nuevo
+  r.para_perfil(["Beaches", "Historical"], "Male", 2, 0, k=10)              # usuario nuevo (regla)
+  r.para_perfil(["Beaches", "Historical"], "Male", 2, 0, k=10, metodo="red")
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ import pandas as pd  # noqa: E402
 
 from common import PREF_A_TIPO, base_parser, cargar_datos, load_config, out_dir, resolve  # noqa: E402
 from metricas import enmascarar, top_k  # noqa: E402
-from modelos import Codificador, DosTorres  # noqa: E402
+from modelos import Codificador, ContenidoPref, DosTorres  # noqa: E402
 
 PREFERENCIAS_DISPONIBLES = list(PREF_A_TIPO)        # lista para elegir en la app
 
@@ -38,6 +39,8 @@ class Recomendador:
             raise FileNotFoundError(f"No existe {path}. Corran train.py (o copien el modelo versionado).")
         self.modelo = DosTorres.cargar(path, self.cod, self.cfg)
         self.modelo.rng = np.random.default_rng(0)
+        # Regla por preferencias declaradas: la estrategia recomendada para clientes nuevos (reporte, 5.9)
+        self.regla = ContenidoPref(self.cod, self.cfg, seed=0)
 
     def _tabla(self, idx, scores):
         t = self.items.set_index("item").loc[idx, ["item_key", "Name", "State", "Type", "BestTimeToVisit",
@@ -63,13 +66,14 @@ class Recomendador:
         return self._tabla(idx, s[0, idx])
 
     def para_perfil(self, preferencias: list[str], genero: str = "Female", adultos: int = 2, ninos: int = 0,
-                    k: int = 10) -> pd.DataFrame:
+                    k: int = 10, metodo: str = "preferencias") -> pd.DataFrame:
+        """metodo: 'preferencias' (regla: tipo preferido primero, luego Popularity) | 'red' (dos torres)."""
         malas = [p for p in preferencias if p not in PREF_A_TIPO]
         if malas:
             raise ValueError(f"Preferencias no válidas {malas}; use {PREFERENCIAS_DISPONIBLES}")
         perfil = pd.DataFrame([{"UserID": 0, "tipos_pref": [PREF_A_TIPO[p] for p in preferencias], "Gender": genero,
                                 "NumberOfAdults": adultos, "NumberOfChildren": ninos}])
-        s = self.modelo.puntajes_perfil(perfil)
+        s = (self.regla if metodo == "preferencias" else self.modelo).puntajes_perfil(perfil)
         idx = top_k(s, k)[0]
         return self._tabla(idx, s[0, idx])
 
@@ -82,6 +86,8 @@ def main():
     p.add_argument("--adultos", type=int, default=2)
     p.add_argument("--ninos", type=int, default=0)
     p.add_argument("--k", type=int, default=None)
+    p.add_argument("--metodo", choices=["preferencias", "red"], default="preferencias",
+                   help="para perfiles nuevos: regla por preferencias (recomendada) o red de dos torres")
     a = p.parse_args()
     cfg = load_config(a)
     r = Recomendador(cfg)
@@ -93,7 +99,7 @@ def main():
         else:
             prefs = a.preferencias or ["Beaches", "Historical"]
             print(f"Usuario nuevo con preferencias {prefs}:")
-            print(r.para_perfil(prefs, a.genero, a.adultos, a.ninos, k).to_string(index=False))
+            print(r.para_perfil(prefs, a.genero, a.adultos, a.ninos, k, a.metodo).to_string(index=False))
 
 
 if __name__ == "__main__":

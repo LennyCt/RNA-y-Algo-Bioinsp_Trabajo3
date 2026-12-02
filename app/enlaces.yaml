@@ -1,0 +1,6 @@
+# Enlaces que muestra la aplicación. Cambien los valores PENDIENTE cuando tengan los videos.
+reporte: "https://lennyct.github.io/RNA-y-Algo-Bioinsp_Trabajo3/"
+repositorio: "https://github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3"
+video_promocional: "PENDIENTE"
+videos_individuales:          # uno por integrante: "Nombre": "https://..."
+  "Integrante 1": "PENDIENTE"
