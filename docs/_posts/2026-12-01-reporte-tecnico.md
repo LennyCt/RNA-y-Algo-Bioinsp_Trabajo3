@@ -10,16 +10,16 @@ excerpt: "Reporte técnico del Trabajo 3: pronóstico de demanda y flota, conduc
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 
-**Equipo:** Lenny Alejandro Carvajal Taborda · PENDIENTE: nombres de los demás integrantes ·
+**Equipo:** Lenny Alejandro Carvajal Taborda y Diego Fernando Juajibioy Chavez ·
 **Curso:** Redes neuronales y algoritmos bioinspirados, 2026-02 ·
 **Repositorio:** [github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3](https://github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3) ·
 **Aplicación:** PENDIENTE: enlace de Streamlit Community Cloud (la app se levanta localmente con
 `streamlit run app/app.py`) · **Video:** PENDIENTE
 
 > Estado del documento: los tres módulos están redactados con los resultados de sus corridas
-> completas. Quedan pendientes solo datos que dependen del equipo: los nombres de los integrantes,
-> los enlaces a la aplicación publicada y a los videos, los prompts propios de los módulos 1 y 2
-> (sección 7) y sus hallazgos de la cacería (sección 8).
+> completas. Quedan pendientes solo datos que dependen del equipo: los enlaces a la aplicación
+> publicada y a los videos, los prompts propios de los módulos 1 y 2 (sección 7) y el hallazgo de
+> la cacería del módulo 1 (sección 8).
 > Los valores marcados **[VERIFICAR]** deben confirmarse con
 > la fuente primaria antes de entregar.
 
