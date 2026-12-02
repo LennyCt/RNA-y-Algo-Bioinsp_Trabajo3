@@ -125,7 +125,8 @@ data/
 │   └── despachos_pasajeros_carretera_muestra.csv   # primeras 1.000 filas (formato)
 ├── divipola/                                       # módulo 1, opcional (DANE)
 │   └── divipola_municipios_dane.csv
-└── ...  (módulo 3)
+└── travel_recommendation/                         # módulo 3, opcional (Kaggle, 4 CSV); los datos
+                                                    # procesados ya están en models/modulo3/outputs/datos/
 ```
 
 Las versiones procesadas que usan los modelos se guardan dentro de cada módulo
@@ -139,6 +140,8 @@ Cada módulo tiene su propio README con el orden de ejecución y el comando de d
 
 - Módulo 1: [`models/modulo1/README.md`](models/modulo1/README.md) — demo: `python models/modulo1/demo.py`
 - Módulo 2: [`models/modulo2/README.md`](models/modulo2/README.md) — demo: `python models/modulo2/demo.py`
+- Módulo 3: [`models/modulo3/README.md`](models/modulo3/README.md) — demo: `python models/modulo3/demo.py`
+  (experimento completo en ~2 min de CPU: `python models/modulo3/pipeline.py`)
 
 ## 4. Semillas
 
