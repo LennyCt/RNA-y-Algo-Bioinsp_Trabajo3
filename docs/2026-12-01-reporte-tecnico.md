@@ -16,7 +16,8 @@ excerpt: "Reporte técnico del Trabajo 3: pronóstico de demanda y flota, conduc
 > Estado del documento: el Módulo 1 está redactado con los resultados de la corrida completa
 > (búsqueda de hiperparámetros y 30 semillas). El Módulo 2 está completo salvo la descripción del
 > conjunto según sus autores. El Módulo 3 y las secciones comunes marcadas como PENDIENTE se completan
-> después. Los valores marcados **[VERIFICAR]** deben confirmarse con
+> después. La fundamentación común (sección 2) está redactada para los módulos 1 y 2.
+> Los valores marcados **[VERIFICAR]** deben confirmarse con
 > la fuente primaria antes de entregar.
 
 * TOC
@@ -32,10 +33,159 @@ de negocio.
 
 # 2. Fundamentación matemática común
 
-PENDIENTE: neurona artificial, funciones de activación usadas (ReLU, GELU, softplus, exponencial,
-sigmoide y tanh dentro de la GRU), *backpropagation*, ecuaciones de actualización de AdamW
-(Loshchilov y Hutter, 2019) y técnicas de regularización (dropout, decaimiento de pesos y parada
-temprana). Se escribe una sola vez para los tres módulos.
+Esta sección define los elementos que comparten las redes de los tres módulos. Las arquitecturas y
+las pérdidas propias de cada problema están en la fundamentación de cada módulo (secciones 3.7, 4.7
+y 5).
+
+## 2.1 Neurona artificial y capa densa
+
+Una neurona artificial (McCulloch y Pitts, 1943) recibe un vector $$x \in \mathbb{R}^d$$, calcula
+una combinación lineal con pesos $$w$$ y sesgo $$b$$, y le aplica una función de activación no
+lineal $$\varphi$$:
+
+$$
+a = \varphi\Big(\sum_{j=1}^{d} w_j x_j + b\Big) = \varphi(w^\top x + b).
+$$
+
+Una capa densa con $$m$$ neuronas apila $$m$$ de estas operaciones: $$a = \varphi(Wx + b)$$, con
+$$W \in \mathbb{R}^{m\times d}$$. Un perceptrón multicapa encadena $$L$$ capas:
+
+$$
+z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}, \qquad a^{(l)} = \varphi^{(l)}\big(z^{(l)}\big), \qquad
+a^{(0)} = x,\quad l = 1,\dots,L .
+$$
+
+Sin la no linealidad $$\varphi$$, cualquier composición de capas sería una sola transformación
+lineal. Las capas convolucionales (sección 4.7) y recurrentes (sección 3.7) son casos particulares
+con pesos compartidos en el espacio o en el tiempo.
+
+## 2.2 Funciones de activación
+
+Funciones de activación usadas en los módulos ($$\Phi$$ y $$\phi$$ son la función de distribución y
+la de densidad de la normal estándar):
+
+- **ReLU** (Nair y Hinton, 2010): $$\max(0, z)$$, con derivada $$\mathbb{1}[z > 0]$$. Capas ocultas
+  de las redes convolucionales (módulo 2) y de la cabeza de la red secuencial (módulo 1).
+- **GELU** (Hendrycks y Gimpel, 2016): $$z\,\Phi(z)$$, con derivada $$\Phi(z) + z\,\phi(z)$$.
+  Capa oculta del MLP final del módulo 1.
+- **Sigmoide:** $$\sigma(z) = 1/(1+e^{-z})$$, con derivada $$\sigma(z)\,(1-\sigma(z))$$. Compuertas
+  de la GRU (módulo 1).
+- **Tangente hiperbólica:** $$\tanh z$$, con derivada $$1 - \tanh^2 z$$. Estado candidato de la GRU.
+- **Exponencial:** $$e^{z}$$, su propia derivada. Salida de la media de conteos, que así es siempre
+  positiva (módulo 1).
+- **Softplus:** $$\log(1+e^{z})$$, con derivada $$\sigma(z)$$. Distancia entre la media y el P90, y
+  dispersión de la binomial negativa (módulo 1).
+- **Softmax:** $$p_k = e^{z_k} / \sum_j e^{z_j}$$, con derivada
+  $$\partial p_k/\partial z_j = p_k(\mathbb{1}[k=j] - p_j)$$. Salida de las 5 clases (módulo 2).
+- PENDIENTE: agregar las activaciones del módulo 3.
+
+Las activaciones de salida no se eligen por desempeño sino por el **rango de la variable**:
+- la exponencial garantiza una media de conteos positiva;
+- softplus garantiza que el P90 no quede por debajo de la media;
+- softmax produce probabilidades que suman 1.
+
+ReLU y GELU se usan en las capas ocultas porque su derivada no se anula para entradas positivas, lo
+que evita el desvanecimiento del gradiente que sufren la sigmoide y la tangente hiperbólica en sus
+extremos.
+
+## 2.3 Retropropagación del error
+
+El entrenamiento minimiza una pérdida $$\mathcal{L}(\theta)$$ promediada sobre los ejemplos, donde
+$$\theta$$ reúne todos los pesos y sesgos. La retropropagación (Rumelhart et al., 1986) calcula el
+gradiente $$\nabla_\theta \mathcal{L}$$ aplicando la regla de la cadena desde la salida hacia la
+entrada. Para el perceptrón multicapa de la sección 2.1 se define el error de la capa $$l$$ como
+$$\delta^{(l)} = \partial \mathcal{L} / \partial z^{(l)}$$. Entonces:
+
+$$
+\delta^{(L)} = \nabla_{a^{(L)}}\mathcal{L} \odot \varphi^{(L)\prime}\big(z^{(L)}\big), \qquad
+\delta^{(l)} = \Big(W^{(l+1)\top} \delta^{(l+1)}\Big) \odot \varphi^{(l)\prime}\big(z^{(l)}\big),
+$$
+
+$$
+\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)}\, a^{(l-1)\top}, \qquad
+\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)} .
+$$
+
+Un paso hacia adelante guarda las $$z^{(l)}$$ y $$a^{(l)}$$, y un paso hacia atrás calcula todos
+los gradientes con un costo del mismo orden que el paso hacia adelante. En las redes recurrentes la
+misma recursión se aplica a lo largo del tiempo (retropropagación a través del tiempo). En las
+convolucionales, los gradientes de los pesos compartidos se suman sobre todas las posiciones. En la
+práctica, PyTorch calcula estos gradientes con diferenciación automática (Goodfellow et al., 2016).
+
+Con softmax y entropía cruzada, el error de salida se simplifica a $$\delta^{(L)} = p - y$$
+(sección 4.7). Con la pérdida de Poisson y la salida $$\mu = s\,e^{o}$$ queda
+$$\partial \ell / \partial o = \mu - y$$. En los dos casos, el error es la predicción menos lo
+observado.
+
+## 2.4 Optimizadores
+
+Los gradientes se estiman en minilotes $$\mathcal{B}$$ (256 ejemplos en el módulo 1 y 64 imágenes
+en el módulo 2): $$g_t = \nabla_\theta \frac{1}{|\mathcal{B}|}\sum_{i\in\mathcal{B}} \ell_i(\theta_{t-1})$$.
+
+**SGD con momento de Nesterov** (Sutskever et al., 2013), con momento $$\beta = 0{,}9$$ y tasa de
+aprendizaje $$\eta$$:
+
+$$
+v_t = \beta\, v_{t-1} + g_t, \qquad \theta_t = \theta_{t-1} - \eta\,\big(g_t + \beta\, v_t\big).
+$$
+
+**AdamW** (Loshchilov y Hutter, 2019), la versión de Adam (Kingma y Ba, 2015) con decaimiento de
+pesos desacoplado. Con $$\beta_1 = 0{,}9$$, $$\beta_2 = 0{,}999$$ y $$\epsilon = 10^{-8}$$:
+
+$$
+\begin{aligned}
+m_t &= \beta_1 m_{t-1} + (1-\beta_1)\, g_t, &
+v_t &= \beta_2 v_{t-1} + (1-\beta_2)\, g_t^2, \\
+\hat m_t &= \frac{m_t}{1-\beta_1^t}, &
+\hat v_t &= \frac{v_t}{1-\beta_2^t}, \\
+\theta_t &= \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\,\theta_{t-1}\right). & &
+\end{aligned}
+$$
+
+Cada parámetro tiene su propia escala de paso, $$1/\sqrt{\hat v_t}$$: los parámetros con gradientes
+grandes o ruidosos avanzan más despacio. La corrección $$1-\beta^t$$ compensa que $$m_0 = v_0 = 0$$.
+
+**Tasa de aprendizaje.** En el módulo 2 la tasa decae con un coseno (Loshchilov y Hutter, 2017), de
+$$\eta_0$$ a 0 en $$T$$ épocas: $$\eta_t = \tfrac{1}{2}\eta_0\,(1 + \cos(\pi t / T))$$. En el
+módulo 1 la tasa es constante, y la norma del gradiente se recorta a 1 antes de cada paso para
+evitar saltos grandes en las redes recurrentes.
+
+En las búsquedas de los dos módulos, AdamW superó a SGD (secciones 3.7 y 4.6). En el módulo 1,
+ninguna configuración con SGD convergió en el presupuesto de épocas.
+
+## 2.5 Regularización
+
+**Decaimiento de pesos.** Penaliza pesos grandes. En SGD equivale a sumar
+$$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ a la pérdida (regularización L2). En Adam no equivale:
+el término de L2 entraría dividido por $$\sqrt{\hat v_t}$$ y los parámetros con gradientes grandes
+se regularizarían menos. AdamW aplica $$\lambda\,\theta$$ directamente en la actualización (sección
+2.4) para que todos los pesos decaigan al mismo ritmo (Loshchilov y Hutter, 2019). La búsqueda
+eligió $$\lambda \in \{0;\ 10^{-4};\ 10^{-3}\}$$.
+
+**Dropout** (Srivastava et al., 2014). En entrenamiento, cada activación se anula con probabilidad
+$$p$$ y las que quedan se escalan para conservar el valor esperado:
+
+$$
+\tilde a = \frac{r \odot a}{1-p}, \qquad r_j \sim \text{Bernoulli}(1-p).
+$$
+
+En inferencia no se anula nada. Impide que las neuronas dependan de otras neuronas concretas, y
+equivale aproximadamente a promediar muchas subredes. Se usó entre las capas densas, en la cabeza
+de las redes convolucionales y entre las capas recurrentes ($$p$$ entre 0 y 0,4, según la búsqueda).
+
+**Parada temprana** (Prechelt, 1998). Después de cada época se evalúa el criterio en validación: la
+pérdida en el módulo 1 y el F1 macro en el módulo 2. Se guardan los pesos de la mejor época, y el
+entrenamiento se detiene si el criterio no mejora en una paciencia de 15 épocas (módulo 1) o 5
+(módulo 2). Al final se restauran los mejores pesos. Limita el número efectivo de pasos de
+optimización, y con él la capacidad de memorizar. Las curvas de aprendizaje (Figuras 8, 9, 27 y 28)
+marcan la época elegida.
+
+**Regularizaciones propias de cada módulo:**
+- **Aumento de datos y suavizado de etiquetas** en el módulo 2 (secciones 4.6 y 4.7).
+- **Restricciones de la arquitectura** en el módulo 1: un modelo global con *embedding* de ruta
+  comparte los pesos entre rutas, y la cabeza garantiza que el P90 no quede por debajo de la media.
+- **Normalización por lotes** en el módulo 2 (sección 4.7): estabiliza el entrenamiento y, por el
+  ruido de las estadísticas de cada lote, también regulariza un poco.
 
 # 3. Módulo 1: pronóstico de demanda y planeación de la operación
 
@@ -1160,9 +1310,14 @@ Economic Statistics, 13*(3), 253–263.
 Gardner, E. S., Jr., & McKenzie, E. (1985). Forecasting trends in time series. *Management
 Science, 31*(10), 1237–1246.
 
+Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep learning*. MIT Press.
+
 He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for image recognition. En
 *2016 IEEE Conference on Computer Vision and Pattern Recognition* (pp. 770–778).
 https://doi.org/10.1109/CVPR.2016.90
+
+Hendrycks, D., & Gimpel, K. (2016). *Gaussian error linear units (GELUs)* (arXiv:1606.08415).
+arXiv. https://doi.org/10.48550/arXiv.1606.08415
 
 Howard, A., Sandler, M., Chu, G., Chen, L.-C., Chen, B., Tan, M., Wang, W., Zhu, Y., Pang, R.,
 Vasudevan, V., Le, Q. V., & Adam, H. (2019). Searching for MobileNetV3. En *2019 IEEE/CVF
@@ -1175,6 +1330,9 @@ Ioffe, S., & Szegedy, C. (2015). Batch normalization: Accelerating deep network 
 reducing internal covariate shift. En *Proceedings of the 32nd International Conference on Machine
 Learning* (pp. 448–456). PMLR.
 
+Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. En *International
+Conference on Learning Representations*.
+
 Koenker, R., & Bassett, G., Jr. (1978). Regression quantiles. *Econometrica, 46*(1), 33–50.
 https://doi.org/10.2307/1913643
 
@@ -1184,6 +1342,18 @@ Loshchilov, I., & Hutter, F. (2017). SGDR: Stochastic gradient descent with warm
 Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. En *International
 Conference on Learning Representations*.
 
+McCulloch, W. S., & Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity.
+*Bulletin of Mathematical Biophysics, 5*(4), 115–133. https://doi.org/10.1007/BF02478259
+
+Nair, V., & Hinton, G. E. (2010). Rectified linear units improve restricted Boltzmann machines. En
+*Proceedings of the 27th International Conference on Machine Learning* (pp. 807–814).
+
+Prechelt, L. (1998). Early stopping — but when? En G. B. Orr & K.-R. Müller (Eds.), *Neural
+networks: Tricks of the trade* (pp. 55–69). Springer. https://doi.org/10.1007/3-540-49430-8_3
+
+Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning representations by
+back-propagating errors. *Nature, 323*(6088), 533–536. https://doi.org/10.1038/323533a0
+
 Salinas, D., Flunkert, V., Gasthaus, J., & Januschowski, T. (2020). DeepAR: Probabilistic
 forecasting with autoregressive recurrent networks. *International Journal of Forecasting,
 36*(3), 1181–1191. https://doi.org/10.1016/j.ijforecast.2019.07.001
@@ -1192,9 +1362,17 @@ Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., & Batra, D. (
 Visual explanations from deep networks via gradient-based localization. En *2017 IEEE
 International Conference on Computer Vision* (pp. 618–626). https://doi.org/10.1109/ICCV.2017.74
 
+Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., & Salakhutdinov, R. (2014). Dropout: A
+simple way to prevent neural networks from overfitting. *Journal of Machine Learning Research,
+15*(56), 1929–1958.
+
 Superintendencia de Transporte. (2026). *Operación de pasajeros y despacho de vehículos en la
 modalidad de transporte de pasajeros por carretera* [Conjunto de datos]. Datos Abiertos Colombia.
 https://www.datos.gov.co/resource/eh75-8ah6
+
+Sutskever, I., Martens, J., Dahl, G., & Hinton, G. (2013). On the importance of initialization and
+momentum in deep learning. En *Proceedings of the 30th International Conference on Machine
+Learning* (pp. 1139–1147). PMLR.
 
 Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J., & Wojna, Z. (2016). Rethinking the Inception
 architecture for computer vision. En *2016 IEEE Conference on Computer Vision and Pattern
