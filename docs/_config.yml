@@ -1,0 +1,19 @@
+# Sitio del reporte técnico (GitHub Pages con Jekyll).
+# Activación: Settings -> Pages -> Source: "Deploy from a branch" -> Branch: main, carpeta /docs.
+title: "Sistema inteligente para una empresa de transporte"
+description: >-
+  Trabajo 3 · Redes neuronales y algoritmos bioinspirados · Universidad Nacional de Colombia,
+  Facultad de Minas · 2026-02
+lang: es
+theme: minima
+baseurl: "/RNA-y-Algo-Bioinsp_Trabajo3"   # debe coincidir con el nombre del repositorio
+url: ""                                   # p. ej. https://<usuario>.github.io
+markdown: kramdown
+kramdown:
+  math_engine: mathjax
+  input: GFM
+  hard_wrap: false
+show_excerpts: true
+exclude:
+  - actualizar_figuras.py
+  - README.md

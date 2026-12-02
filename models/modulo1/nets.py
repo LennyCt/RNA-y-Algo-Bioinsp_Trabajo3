@@ -119,8 +119,10 @@ def n_parametros(model: nn.Module) -> int:
 
 # ------------------------------------------------------------------ pérdidas
 def nll_poisson(mu, y):
-    """-log p(y | μ) sin el término constante log(y!)."""
-    return mu - y * torch.log(mu + 1e-8)
+    """-log p(y | μ) menos su mínimo (alcanzado en μ = y): la mitad de la devianza de Poisson,
+    y·log(y/μ) - (y - μ) >= 0. Tiene el mismo gradiente que la NLL; solo cambia una constante,
+    así que las curvas de aprendizaje quedan en valores positivos y 0 = ajuste perfecto."""
+    return torch.xlogy(y, y) - torch.xlogy(y, mu + 1e-8) - (y - mu)
 
 
 def nll_negbin(mu, y, alpha):

@@ -1,0 +1,11 @@
+inconsistencia,registros,pct,tratamiento
+duplicado_exacto,1365542,45.18760967709805,eliminado
+fecha_invalida,0,0.0,eliminado
+hora_invalida,0,0.0,marcado (no afecta el total diario)
+despachos_no_positivos,0,0.0,eliminado
+pasajeros_invalidos,0,0.0,eliminado
+pasajeros_cero,603062,19.956127506213726,conservado (suma 0 pasajeros; cuenta como despacho)
+origen_igual_destino,0,0.0,conservado y marcado
+clase_sin_capacidad,0,0.0,marcado
+sobrecupo,10211,0.33789563588146554,marcado
+origen_distinto_terminal,0,0.0,conservado y marcado

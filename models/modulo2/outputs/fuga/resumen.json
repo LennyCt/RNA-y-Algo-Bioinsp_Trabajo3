@@ -1,0 +1,33 @@
+{
+  "modelo": "finetune",
+  "semillas": 3,
+  "contaminacion": {
+    "sesion": {
+      "test_con_sesion_en_train": 0.0,
+      "test_con_duplicado_estricto_en_train": 0.0
+    },
+    "aleatoria": {
+      "test_con_sesion_en_train": 1.0,
+      "test_con_duplicado_estricto_en_train": 0.6380090497737556
+    }
+  },
+  "inflacion_f1_test": 0.06916111044977846,
+  "resumen": {
+    "aleatoria": {
+      "val_f1_mean": 0.961633182495549,
+      "val_f1_std": 0.0019089284950102117,
+      "test_f1_mean": 0.9555744099176385,
+      "test_f1_std": 0.002798475527612984,
+      "test_acc_mean": 0.9577677224736049,
+      "test_acc_std": 0.002909095252184893
+    },
+    "sesion": {
+      "val_f1_mean": 0.879722069437851,
+      "val_f1_std": 0.008985858357328394,
+      "test_f1_mean": 0.8864132994678601,
+      "test_f1_std": 0.007921923953588149,
+      "test_acc_mean": 0.890497737556561,
+      "test_acc_std": 0.009954751131221753
+    }
+  }
+}

@@ -1,0 +1,236 @@
+paths:
+  raw: data/supertransporte_despachos/despachos_pasajeros_carretera.csv
+  actividad: data/supertransporte_despachos/actividad_terminales.csv
+  divipola: data/divipola/divipola_municipios_dane.csv
+  eventos: null
+  out_dir: models/modulo1/outputs
+seed: 42
+datos:
+  tipos_despacho:
+  - ORIGEN
+  duplicados: eliminar
+  fecha_min: null
+  fecha_max: null
+  factor_sobrecupo: 1.0
+  registros_imposibles: marcar
+  dia_sin_terminal: imputar
+  umbral_reporte_parcial: 0.3
+  atipicos:
+    ventana: 28
+    umbral: 5.0
+    excluir_calendario: true
+    tratamiento: marcar
+seleccion:
+  rutas: []
+  n_rutas: 6
+  cobertura_min: 0.7
+  incluir_regreso: true
+calendario:
+  fin_de_anio:
+  - 12-15
+  - 01-15
+  vacaciones_escolares:
+  - - 06-15
+    - 07-15
+  - - 12-01
+    - 01-20
+  receso_octubre: true
+  pandemia:
+    cierre:
+    - '2020-03-25'
+    - '2020-08-31'
+    recuperacion:
+    - '2020-09-01'
+    - '2021-12-31'
+hipotesis:
+  fin_semana_largo: +
+  dia_previo_festivo: +
+  festivo: +
+  semana_santa: +
+  fin_de_anio: +
+  vacaciones: +
+  receso_octubre: +
+  pandemia_cierre: '-'
+  pandemia_recuperacion: '-'
+particion:
+  horizonte: 30
+  test_dias: 150
+  val_dias: 120
+  fecha_inicio_test: null
+  paso_origen: 7
+  paso_origen_val: 1
+  paso_origen_train: 1
+  max_imputado: 0.2
+ventana:
+  longitud: 14
+modelo:
+  global: true
+  embedding_ruta: 4
+  mlp:
+    capas:
+    - 64
+    dropout: 0.2
+    activacion: gelu
+  seq:
+    tipo: gru
+    unidades: 64
+    capas: 1
+    canales:
+    - 32
+    - 32
+    kernel: 3
+    dropout: 0.2
+    cabeza:
+    - 64
+  lineal:
+    tipo: poisson
+    alpha: 0.001
+  ets:
+    usar: true
+    tendencia: add
+    amortiguada: true
+    historia_max: 730
+perdida:
+  puntual: poisson
+  cuantil: 0.9
+  peso_cuantil: 1.0
+train:
+  epochs: 200
+  batch_size: 256
+  optimizer: adamw
+  lr: 0.003
+  weight_decay: 0.0
+  momentum: 0.9
+  patience: 15
+  grad_clip: 1.0
+search:
+  n_trials: 30
+  epochs: 80
+  seed: 123
+  space:
+    mlp:
+      ventana.longitud:
+      - 14
+      - 28
+      - 56
+      modelo.mlp.capas:
+      - - 64
+      - - 128
+        - 64
+      - - 256
+        - 128
+      - - 256
+        - 128
+        - 64
+      modelo.mlp.dropout:
+      - 0.0
+      - 0.1
+      - 0.2
+      - 0.4
+      modelo.mlp.activacion:
+      - relu
+      - gelu
+      perdida.puntual:
+      - poisson
+      - negbin
+      train.optimizer:
+      - adamw
+      - sgd
+      train.lr:
+      - 0.0003
+      - 0.001
+      - 0.003
+      train.weight_decay:
+      - 0.0
+      - 0.0001
+      - 0.001
+    seq:
+      ventana.longitud:
+      - 14
+      - 28
+      - 56
+      modelo.seq.tipo:
+      - lstm
+      - gru
+      - cnn
+      modelo.seq.unidades:
+      - 32
+      - 64
+      - 128
+      modelo.seq.capas:
+      - 1
+      - 2
+      modelo.seq.dropout:
+      - 0.0
+      - 0.1
+      - 0.2
+      - 0.4
+      perdida.puntual:
+      - poisson
+      - negbin
+      train.optimizer:
+      - adamw
+      - sgd
+      train.lr:
+      - 0.0003
+      - 0.001
+      - 0.003
+      train.weight_decay:
+      - 0.0
+      - 0.0001
+      - 0.001
+    lineal:
+      ventana.longitud:
+      - 14
+      - 28
+      - 56
+      modelo.lineal.alpha:
+      - 0.0001
+      - 0.001
+      - 0.01
+      - 0.1
+seeds:
+  n: 30
+  start: 0
+operacion:
+  capacidad:
+    BUS: 42
+    BUSETA: 30
+    MICROBUS: 19
+    CAMIONETA: 8
+    CAMPERO: 8
+    AUTOMOVIL: 4
+  ocupacion_objetivo: 0.85
+  horas_operacion: 18
+  alistamiento_h: 0.5
+  tiempo_viaje_h_defecto: 4.0
+  rutas:
+    50001-11001:
+      tiempo_viaje_h: 3.5
+    11001-50001:
+      tiempo_viaje_h: 3.5
+    66001-63001:
+      tiempo_viaje_h: 1.0
+    63001-66001:
+      tiempo_viaje_h: 1.0
+    05001-05615:
+      tiempo_viaje_h: 1.0
+    63001-63401:
+      tiempo_viaje_h: 0.5
+  conductores:
+    jornada_max_dia_h: 10
+    jornada_max_semana_h: 42
+    dias_trabajo_semana: 6
+    ausentismo: 0.05
+  costos:
+    pasajero_no_atendido: 1.0
+    vehiculo_dia_sobrante: 10.0
+  cuantil_dimensionamiento: p90
+  sensibilidad:
+  - 0.9
+  - 1.1
+demo:
+  n_rutas: 2
+  epochs: 15
+  n_trials: 2
+  seeds: 3

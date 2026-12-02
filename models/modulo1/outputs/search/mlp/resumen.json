@@ -1,0 +1,19 @@
+{
+  "modelo": "mlp",
+  "configuraciones_entrenadas": 30,
+  "segundos_totales": 136.50939750671387,
+  "segundos_pared": 139.25745701789856,
+  "mejor": {
+    "ventana.longitud": 14,
+    "modelo.mlp.capas": [
+      64
+    ],
+    "modelo.mlp.dropout": 0.2,
+    "modelo.mlp.activacion": "gelu",
+    "perdida.puntual": "poisson",
+    "train.optimizer": "adamw",
+    "train.lr": 0.003,
+    "train.weight_decay": 0.0
+  },
+  "val_MASE": 0.9647397201217182
+}

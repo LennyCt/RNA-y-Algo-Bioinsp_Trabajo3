@@ -12,6 +12,11 @@ import numpy as np
 import pandas as pd
 import yaml
 
+# En Windows, joblib (scikit-learn) imprime un traceback al intentar contar núcleos físicos
+# con `wmic`, que ya no existe en Windows 11. joblib solo omite ese conteo si el límite es
+# MENOR que os.cpu_count(); la mitad equivale a los núcleos físicos con hyperthreading.
+os.environ.setdefault("LOKY_MAX_CPU_COUNT", str(max(1, (os.cpu_count() or 2) // 2)))
+
 MODULE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = MODULE_DIR.parents[1]          # <repo>/models/modulo1 -> <repo>
 

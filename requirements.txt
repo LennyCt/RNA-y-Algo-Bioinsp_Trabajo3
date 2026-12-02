@@ -7,6 +7,7 @@
 # --- base (todos los módulos)
 numpy==1.26.4
 pandas==2.2.3
+scipy==1.15.3            # fijo: SciPy >= 1.16 eliminó scipy._lib._util._lazywhere y rompe statsmodels 0.14.4
 scikit-learn==1.5.2
 matplotlib==3.9.2
 PyYAML==6.0.2
@@ -14,7 +15,7 @@ joblib==1.4.2
 pyarrow==18.1.0          # leer/guardar parquet (datos procesados del módulo 1)
 
 # --- módulo 1: series de tiempo
-statsmodels==0.14.4      # SARIMA, suavizamiento exponencial, descomposición STL
+statsmodels==0.14.5      # SARIMA, suavizamiento exponencial, descomposición STL/MSTL, GLM binomial negativo
 
 # --- módulo 2: imágenes
 Pillow==10.4.0

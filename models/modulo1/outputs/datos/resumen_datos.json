@@ -1,0 +1,102 @@
+{
+  "archivo": "C:\\Users\\lacar\\OneDrive\\Escritorio\\RNA-y-Algo-Bioinsp_Trabajo3\\data\\supertransporte_despachos\\despachos_pasajeros_carretera.csv",
+  "registros_crudos": 3021939,
+  "variables": [
+    "terminal",
+    "clase_vehiculo",
+    "nivel_servicio",
+    "municipio_origen_ruta",
+    "municipio_destino_ruta",
+    "fecha_despacho",
+    "hora_despacho",
+    "tipo_despacho",
+    "despachos",
+    "pasajeros"
+  ],
+  "n_variables": 10,
+  "periodo_crudo": [
+    "2021-01-01",
+    "2026-04-07"
+  ],
+  "registros_usados": 1656397,
+  "tipos_despacho": [
+    "ORIGEN"
+  ],
+  "duplicados": "eliminar",
+  "n_terminales": 8,
+  "n_rutas": 8,
+  "rutas_seleccionadas": [
+    "50001-11001",
+    "11001-50001",
+    "66001-63001",
+    "63001-66001",
+    "05001-05615",
+    "63001-63401"
+  ],
+  "periodo_series": [
+    "2021-01-01",
+    "2026-03-28"
+  ],
+  "inconsistencias": {
+    "duplicado_exacto": 1365542,
+    "fecha_invalida": 0,
+    "hora_invalida": 0,
+    "despachos_no_positivos": 0,
+    "pasajeros_invalidos": 0,
+    "pasajeros_cero": 603062,
+    "origen_igual_destino": 0,
+    "clase_sin_capacidad": 0,
+    "sobrecupo": 10211,
+    "origen_distinto_terminal": 0
+  },
+  "por_ruta": [
+    {
+      "ruta": "05001-05615",
+      "dias": 1913,
+      "pasajeros_dia": 2042.163809171168,
+      "dias_cero": 8,
+      "dias_imputados": 413,
+      "dias_atipicos": 16
+    },
+    {
+      "ruta": "11001-50001",
+      "dias": 1913,
+      "pasajeros_dia": 1107.892661105303,
+      "dias_cero": 1,
+      "dias_imputados": 407,
+      "dias_atipicos": 7
+    },
+    {
+      "ruta": "50001-11001",
+      "dias": 1913,
+      "pasajeros_dia": 1959.6357873758495,
+      "dias_cero": 5,
+      "dias_imputados": 417,
+      "dias_atipicos": 14
+    },
+    {
+      "ruta": "63001-63401",
+      "dias": 1913,
+      "pasajeros_dia": 1389.798605375501,
+      "dias_cero": 0,
+      "dias_imputados": 401,
+      "dias_atipicos": 7
+    },
+    {
+      "ruta": "63001-66001",
+      "dias": 1913,
+      "pasajeros_dia": 984.5606757855608,
+      "dias_cero": 0,
+      "dias_imputados": 401,
+      "dias_atipicos": 2
+    },
+    {
+      "ruta": "66001-63001",
+      "dias": 1913,
+      "pasajeros_dia": 1581.5011378651914,
+      "dias_cero": 1,
+      "dias_imputados": 414,
+      "dias_atipicos": 7
+    }
+  ]
+}

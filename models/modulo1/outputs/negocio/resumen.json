@@ -1,0 +1,145 @@
+{
+  "flota_y_conductores": {
+    "modelo": "mlp",
+    "demanda_usada": "p90",
+    "vehiculos_dia_30d": 2411.0,
+    "vehiculos_max_dia": 93.0,
+    "vehiculos_promedio_dia": 80.36666666666666,
+    "despachos_30d": 16642.0,
+    "conductores_en_servicio_max": 178.0,
+    "plantilla_conductores": 305,
+    "sensibilidad_demanda": [
+      {
+        "escenario": "demanda x0.9",
+        "vehiculos_dia": 2176.0
+      },
+      {
+        "escenario": "demanda x1.1",
+        "vehiculos_dia": 2651.0
+      }
+    ],
+    "parametro_mas_influyente": "ocupacion"
+  },
+  "valor_pronostico": {
+    "por_plan_30_dias": [
+      {
+        "modelo": "lineal",
+        "opcion": "media",
+        "pasajeros_sin_atender": 7186.78,
+        "vehiculos_dia_sobrantes": 305.67,
+        "vehiculos_dia_faltantes": 226.11,
+        "pasajeros_reales": 271705.67,
+        "pct_sin_atender": 2.65,
+        "costo_config": 10243.44
+      },
+      {
+        "modelo": "lineal",
+        "opcion": "p90",
+        "pasajeros_sin_atender": 2099.89,
+        "vehiculos_dia_sobrantes": 716.89,
+        "vehiculos_dia_faltantes": 75.56,
+        "pasajeros_reales": 271705.67,
+        "pct_sin_atender": 0.77,
+        "costo_config": 9268.78
+      },
+      {
+        "modelo": "mlp",
+        "opcion": "media",
+        "pasajeros_sin_atender": 8958.56,
+        "vehiculos_dia_sobrantes": 258.0,
+        "vehiculos_dia_faltantes": 268.22,
+        "pasajeros_reales": 271705.67,
+        "pct_sin_atender": 3.3,
+        "costo_config": 11538.56
+      },
+      {
+        "modelo": "mlp",
+        "opcion": "p90",
+        "pasajeros_sin_atender": 3440.22,
+        "vehiculos_dia_sobrantes": 681.56,
+        "vehiculos_dia_faltantes": 89.44,
+        "pasajeros_reales": 271705.67,
+        "pct_sin_atender": 1.27,
+        "costo_config": 10255.78
+      }
+    ],
+    "mejor_con_costos_config": "lineal / p90",
+    "nota": "Con costos asimétricos el cuantil óptimo es c_falta / (c_falta + c_sobra) (problema del vendedor de periódicos)."
+  },
+  "temporada_alta": {
+    "origen": "2025-12-31",
+    "dias_temporada": [
+      "2026-01-01",
+      "2026-01-02",
+      "2026-01-03",
+      "2026-01-04",
+      "2026-01-05",
+      "2026-01-06",
+      "2026-01-07",
+      "2026-01-08",
+      "2026-01-09",
+      "2026-01-10",
+      "2026-01-11",
+      "2026-01-12",
+      "2026-01-13",
+      "2026-01-14",
+      "2026-01-15"
+    ],
+    "vehiculos_dia_normal_promedio": 78.86666666666666,
+    "vehiculos_dia_pico_max": 95.0,
+    "vehiculos_adicionales": 16.13333333333334,
+    "conductores_dia_normal_promedio": 149.73333333333332,
+    "conductores_adicionales": 31.26666666666668,
+    "dias_temporada_alta_por_anio": 78.0,
+    "recomendacion_heuristica": "Los días de temporada alta son ~21 % del año: un vehículo comprado solo para el pico quedaría ocioso el resto del tiempo. Flota propia para la demanda base (P90 de semana normal) y arriendo o convenios con otras empresas para el excedente del pico, salvo que el costo anual de arrendar supere el costo de capital del vehículo propio. Comparen con costos reales."
+  },
+  "parametros": {
+    "capacidad": {
+      "BUS": 42,
+      "BUSETA": 30,
+      "MICROBUS": 19,
+      "CAMIONETA": 8,
+      "CAMPERO": 8,
+      "AUTOMOVIL": 4
+    },
+    "ocupacion_objetivo": 0.85,
+    "horas_operacion": 18,
+    "alistamiento_h": 0.5,
+    "tiempo_viaje_h_defecto": 4.0,
+    "rutas": {
+      "50001-11001": {
+        "tiempo_viaje_h": 3.5
+      },
+      "11001-50001": {
+        "tiempo_viaje_h": 3.5
+      },
+      "66001-63001": {
+        "tiempo_viaje_h": 1.0
+      },
+      "63001-66001": {
+        "tiempo_viaje_h": 1.0
+      },
+      "05001-05615": {
+        "tiempo_viaje_h": 1.0
+      },
+      "63001-63401": {
+        "tiempo_viaje_h": 0.5
+      }
+    },
+    "conductores": {
+      "jornada_max_dia_h": 10,
+      "jornada_max_semana_h": 42,
+      "dias_trabajo_semana": 6,
+      "ausentismo": 0.05
+    },
+    "costos": {
+      "pasajero_no_atendido": 1.0,
+      "vehiculo_dia_sobrante": 10.0
+    },
+    "cuantil_dimensionamiento": "p90",
+    "sensibilidad": [
+      0.9,
+      1.1
+    ]
+  }
+}

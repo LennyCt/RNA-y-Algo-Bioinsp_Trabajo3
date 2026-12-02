@@ -2,20 +2,20 @@
   "flota_y_conductores": {
     "modelo": "seq",
     "demanda_usada": "p90",
-    "vehiculos_dia_30d": 337.0,
-    "vehiculos_max_dia": 12.0,
-    "vehiculos_promedio_dia": 11.233333333333333,
-    "despachos_30d": 1286.0,
-    "conductores_en_servicio_max": 24.0,
-    "plantilla_conductores": 41,
+    "vehiculos_dia_30d": 1345.0,
+    "vehiculos_max_dia": 60.0,
+    "vehiculos_promedio_dia": 44.833333333333336,
+    "despachos_30d": 3943.0,
+    "conductores_en_servicio_max": 120.0,
+    "plantilla_conductores": 202,
     "sensibilidad_demanda": [
       {
         "escenario": "demanda x0.9",
-        "vehiculos_dia": 305.0
+        "vehiculos_dia": 1212.0
       },
       {
         "escenario": "demanda x1.1",
-        "vehiculos_dia": 368.0
+        "vehiculos_dia": 1474.0
       }
     ],
     "parametro_mas_influyente": "alistamiento_h"
@@ -23,75 +23,75 @@
   "valor_pronostico": {
     "por_plan_30_dias": [
       {
-        "modelo": "naive",
+        "modelo": "lineal",
         "opcion": "media",
-        "pasajeros_sin_atender": 1368.0,
-        "vehiculos_dia_sobrantes": 45.61,
-        "vehiculos_dia_faltantes": 57.5,
-        "pasajeros_reales": 12587.72,
-        "pct_sin_atender": 10.87,
-        "costo_config": 1824.11
+        "pasajeros_sin_atender": 6619.18,
+        "vehiculos_dia_sobrantes": 208.91,
+        "vehiculos_dia_faltantes": 191.36,
+        "pasajeros_reales": 96373.36,
+        "pct_sin_atender": 6.87,
+        "costo_config": 8708.27
       },
       {
-        "modelo": "naive",
+        "modelo": "lineal",
         "opcion": "p90",
-        "pasajeros_sin_atender": 163.89,
-        "vehiculos_dia_sobrantes": 147.56,
-        "vehiculos_dia_faltantes": 12.17,
-        "pasajeros_reales": 12587.72,
-        "pct_sin_atender": 1.3,
-        "costo_config": 1639.44
+        "pasajeros_sin_atender": 844.91,
+        "vehiculos_dia_sobrantes": 603.91,
+        "vehiculos_dia_faltantes": 36.45,
+        "pasajeros_reales": 96373.36,
+        "pct_sin_atender": 0.88,
+        "costo_config": 6884.0
       },
       {
         "modelo": "seq",
         "opcion": "media",
-        "pasajeros_sin_atender": 2405.5,
-        "vehiculos_dia_sobrantes": 7.83,
-        "vehiculos_dia_faltantes": 93.06,
-        "pasajeros_reales": 12587.72,
-        "pct_sin_atender": 19.11,
-        "costo_config": 2483.83
+        "pasajeros_sin_atender": 9784.27,
+        "vehiculos_dia_sobrantes": 108.91,
+        "vehiculos_dia_faltantes": 303.36,
+        "pasajeros_reales": 96373.36,
+        "pct_sin_atender": 10.15,
+        "costo_config": 10873.36
       },
       {
         "modelo": "seq",
         "opcion": "p90",
-        "pasajeros_sin_atender": 498.56,
-        "vehiculos_dia_sobrantes": 70.11,
-        "vehiculos_dia_faltantes": 30.56,
-        "pasajeros_reales": 12587.72,
-        "pct_sin_atender": 3.96,
-        "costo_config": 1199.67
+        "pasajeros_sin_atender": 1458.0,
+        "vehiculos_dia_sobrantes": 502.73,
+        "vehiculos_dia_faltantes": 56.64,
+        "pasajeros_reales": 96373.36,
+        "pct_sin_atender": 1.51,
+        "costo_config": 6485.27
       }
     ],
     "mejor_con_costos_config": "seq / p90",
     "nota": "Con costos asimétricos el cuantil óptimo es c_falta / (c_falta + c_sobra) (problema del vendedor de periódicos)."
   },
   "temporada_alta": {
-    "origen": "2021-11-28",
+    "origen": "2025-12-31",
     "dias_temporada": [
-      "2021-12-07",
-      "2021-12-15",
-      "2021-12-16",
-      "2021-12-17",
-      "2021-12-18",
-      "2021-12-19",
-      "2021-12-20",
-      "2021-12-21",
-      "2021-12-22",
-      "2021-12-23",
-      "2021-12-24",
-      "2021-12-25",
-      "2021-12-26",
-      "2021-12-27",
-      "2021-12-28"
+      "2026-01-01",
+      "2026-01-02",
+      "2026-01-03",
+      "2026-01-04",
+      "2026-01-05",
+      "2026-01-06",
+      "2026-01-07",
+      "2026-01-08",
+      "2026-01-09",
+      "2026-01-10",
+      "2026-01-11",
+      "2026-01-12",
+      "2026-01-13",
+      "2026-01-14",
+      "2026-01-15"
     ],
-    "vehiculos_dia_normal_promedio": 11.466666666666667,
-    "vehiculos_dia_pico_max": 12.0,
-    "vehiculos_adicionales": 0.5333333333333332,
-    "conductores_dia_normal_promedio": 22.933333333333334,
-    "conductores_adicionales": 1.0666666666666664,
-    "dias_temporada_alta_por_anio": 61.5,
-    "recomendacion_heuristica": "Los días de temporada alta son ~17 % del año: un vehículo comprado solo para el pico quedaría ocioso el resto del tiempo. Flota propia para la demanda base (P90 de semana normal) y arriendo o convenios con otras empresas para el excedente del pico, salvo que el costo anual de arrendar supere el costo de capital del vehículo propio. Comparen con costos reales."
+    "vehiculos_dia_normal_promedio": 41.8,
+    "vehiculos_dia_pico_max": 56.0,
+    "vehiculos_adicionales": 14.200000000000003,
+    "conductores_dia_normal_promedio": 83.6,
+    "conductores_adicionales": 28.400000000000006,
+    "dias_temporada_alta_por_anio": 78.0,
+    "recomendacion_heuristica": "Los días de temporada alta son ~21 % del año: un vehículo comprado solo para el pico quedaría ocioso el resto del tiempo. Flota propia para la demanda base (P90 de semana normal) y arriendo o convenios con otras empresas para el excedente del pico, salvo que el costo anual de arrendar supere el costo de capital del vehículo propio. Comparen con costos reales."
   },
   "parametros": {
     "capacidad": {

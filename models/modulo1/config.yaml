@@ -137,6 +137,7 @@ search:                         # búsqueda aleatoria (Bergstra y Bengio, 2012),
       modelo.mlp.capas: [[64], [128, 64], [256, 128], [256, 128, 64]]
       modelo.mlp.dropout: [0.0, 0.1, 0.2, 0.4]
       modelo.mlp.activacion: [relu, gelu]
+      perdida.puntual: [poisson, negbin]   # la sobredispersión observada (var/media de 25 a 353) favorece negbin
       train.optimizer: [adamw, sgd]
       train.lr: [0.0003, 0.001, 0.003]
       train.weight_decay: [0.0, 0.0001, 0.001]
@@ -146,6 +147,7 @@ search:                         # búsqueda aleatoria (Bergstra y Bengio, 2012),
       modelo.seq.unidades: [32, 64, 128]
       modelo.seq.capas: [1, 2]
       modelo.seq.dropout: [0.0, 0.1, 0.2, 0.4]
+      perdida.puntual: [poisson, negbin]
       train.optimizer: [adamw, sgd]
       train.lr: [0.0003, 0.001, 0.003]
       train.weight_decay: [0.0, 0.0001, 0.001]
@@ -172,9 +174,14 @@ operacion:
   horas_operacion: 18           # horas al día en que un vehículo puede circular
   alistamiento_h: 0.5           # tiempo en terminal por cada salida (abordaje, aseo, revisión)
   tiempo_viaje_h_defecto: 4.0   # si la ruta no está en `rutas`
-  rutas: {}                     # parámetros por ruta, p. ej.:
-  #  "11001-05001": {tiempo_viaje_h: 9.0, clase: BUS}
-  #  "05001-11001": {tiempo_viaje_h: 9.0, clase: BUS}
+  rutas:                        # tiempo de viaje por ruta. VERIFICAR (horarios publicados por las empresas
+                                # o tiempo de recorrido observado). Sin entrada: tiempo_viaje_h_defecto.
+    "50001-11001": {tiempo_viaje_h: 3.5}    # Villavicencio -> Bogotá
+    "11001-50001": {tiempo_viaje_h: 3.5}
+    "66001-63001": {tiempo_viaje_h: 1.0}    # Pereira -> Armenia
+    "63001-66001": {tiempo_viaje_h: 1.0}
+    "05001-05615": {tiempo_viaje_h: 1.0}    # Medellín -> Rionegro (Antioquia)
+    "63001-63401": {tiempo_viaje_h: 0.5}    # Armenia -> La Tebaida
   conductores:
     jornada_max_dia_h: 10       # VERIFICAR: jornada máxima de conducción diaria (norma de transporte vigente)
     jornada_max_semana_h: 42    # VERIFICAR: Ley 2101 de 2021 (reducción gradual de la jornada semanal)
