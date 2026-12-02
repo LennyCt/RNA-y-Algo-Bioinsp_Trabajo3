@@ -1,0 +1,13 @@
+MLPNet(
+  (emb): Embedding(6, 4)
+  (cuerpo): Sequential(
+    (0): Linear(in_features=558, out_features=64, bias=True)
+    (1): GELU(approximate='none')
+    (2): Dropout(p=0.2, inplace=False)
+  )
+  (salida): Salida(
+    (lin): Linear(in_features=64, out_features=60, bias=True)
+  )
+)
+
+Parámetros entrenables: 39,700
