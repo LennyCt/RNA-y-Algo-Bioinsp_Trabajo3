@@ -1,0 +1,99 @@
+# Configuración del Módulo 3: recomendación de destinos de viaje.
+# Las rutas relativas se resuelven desde la raíz del repositorio.
+# Cualquier valor se puede cambiar sin editar este archivo, p. ej.:
+#   python models/modulo3/train.py --set model.emb_dim=64 train.lr=0.003 train.loss=bpr
+#   python models/modulo3/evaluar.py --set eval.k=5
+
+paths:
+  raw_dir: "data/travel_recommendation"           # CSV originales de Kaggle (no se versionan)
+  datos_dir: "models/modulo3/outputs/datos"       # datos procesados (se versionan; la ejecución no depende de internet)
+  out_dir: "models/modulo3/outputs"               # splits/, modelos/, runs/, figures/, negocio/
+
+seed: 42
+
+data:
+  # Qué cuenta como interacción implícita (visitar o reseñar = interés en el destino)
+  fuentes: [historial, resenas]
+  min_rating: 1             # 1 = toda interacción es positiva; 4 = solo las calificadas con 4 o 5
+  # Nivel del ítem que se recomienda:
+  #   destino_id -> los 1.000 DestinationID del catálogo (análisis principal)
+  #   lugar      -> los 5 lugares reales (Name); análisis de sensibilidad
+  nivel_item: destino_id
+
+split:
+  frac_usuarios_nuevos: 0.15   # usuarios apartados por completo para simular el arranque en frío
+  # Del resto: con >= 2 interacciones, 1 va a prueba; con >= 3, otra va a validación (leave-one-out aleatorio).
+  # No hay fechas reales (VisitDate solo tiene 3 valores asignados en ciclo), por eso no se parte por tiempo.
+
+eval:
+  k: 10                     # destinos mostrados (K) en el canal
+  k_lista: [1, 3, 5, 10, 20, 50]
+  umbral_pocas: 1           # usuarios con <= este número de interacciones de entrenamiento = "pocas"
+  n_bootstrap: 2000         # intervalos de confianza por bootstrap sobre usuarios
+
+referencia:
+  popularidad:
+    desempate: atributo     # atributo (columna Popularity del destino) | aleatorio
+  itemknn:
+    k_vecinos: [5, 20, 50, 200]
+    shrink: [0, 10]
+  ials:                     # Hu, Koren y Volinsky (2008)
+    factores: [8, 16, 32, 64]
+    reg: [0.01, 0.1, 1.0]
+    alpha: [1, 10, 40]
+    iteraciones: 15
+
+model:                      # recomendador neuronal de dos torres con variables de contenido
+  emb_dim: 32               # dimensión del embedding de id (usuario y destino)
+  out_dim: 32               # dimensión del espacio común donde se calcula el producto punto
+  hidden: [64]              # capas ocultas de cada torre
+  dropout: 0.2
+  usar_ids: true            # false = solo contenido (sin embeddings de id)
+  p_id_desconocido: 0.2     # prob. de reemplazar el id del usuario por "desconocido" al entrenar (arranque en frío)
+
+train:
+  loss: bce                 # bce (entropía cruzada binaria con negativos) | bpr | softmax (muestreado en el lote)
+  n_neg: 4                  # negativos por positivo (bce y bpr), muestreo uniforme sobre el catálogo
+  epochs: 60
+  batch_size: 256
+  optimizer: adamw          # adamw (decaimiento desacoplado, igual que módulos 1 y 2) | adam | sgd
+  lr: 0.003
+  weight_decay: 0.00001
+  patience: 10              # parada temprana
+  criterio_parada: loss     # loss = pérdida de validación (suave) | ndcg = NDCG@K de validación (muy ruidoso:
+                            # con ~280 usuarios de validación, un acierto más o menos cambia la métrica)
+
+search:                     # búsqueda aleatoria (Bergstra y Bengio, 2012); selección por NDCG@K en validación
+  n_trials: 30
+  seed: 123
+  space:
+    model.emb_dim: [8, 16, 32, 64]
+    model.out_dim: [16, 32, 64]
+    model.hidden: [[], [64], [128, 64]]
+    model.dropout: [0.0, 0.2, 0.5]
+    model.p_id_desconocido: [0.0, 0.2, 0.5]
+    train.loss: [bce, bpr, softmax]
+    train.n_neg: [1, 4, 8]
+    train.lr: [0.0003, 0.001, 0.003, 0.01]
+    train.weight_decay: [0.0, 0.00001, 0.0001]
+
+seeds:
+  n: 30
+  start: 0
+
+negocio:
+  # Campaña: un solo destino promocionado este mes
+  usuarios_por_campana: 300     # cuántos usuarios ve la pieza (tamaño del grupo objetivo)
+  tasa_clic_a_viaje: 0.05       # SUPUESTO: de quienes "convierten" según el modelo, fracción que compra el viaje
+  # Concentración y capacidad: cupos mensuales por lugar (SUPUESTO del operador turístico)
+  cupos_por_lugar: 120
+
+control_positivo:               # datos sintéticos CON señal para verificar que el código la detecta
+  prob_preferencia: 0.8         # prob. de que cada interacción sea de un tipo que el usuario prefiere
+  beta_popularidad: 2.0         # dentro del tipo, peso exp(beta * z(Popularity)); 0 = sin efecto de popularidad
+  seed: 7
+
+demo:                           # modo demostración (< 2 min)
+  epochs: 15
+  n_trials: 3
+  n_seeds: 3

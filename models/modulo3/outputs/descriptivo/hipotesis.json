@@ -1,0 +1,133 @@
+{
+  "resumen": {
+    "usuarios": 999,
+    "items": 1000,
+    "interacciones": 1998,
+    "densidad": 0.002,
+    "usuarios_sin_interacciones": 141,
+    "items_sin_interacciones": 134,
+    "interacciones_por_usuario": {
+      "0": 141,
+      "1": 252,
+      "2": 280,
+      "3": 195,
+      "4": 79,
+      "5": 31,
+      "6": 17,
+      "7": 4
+    },
+    "interacciones_por_item": {
+      "0": 134,
+      "1": 271,
+      "2": 270,
+      "3": 184,
+      "4": 89,
+      "5": 37,
+      "6": 11,
+      "7": 4
+    },
+    "frac_usuarios_con_1_o_2": 0.62004662004662,
+    "frac_interacciones_top10pct_items": 0.23573573573573572,
+    "gini_items": 0.38316716716716714,
+    "gini_usuarios": 0.2825004491671158
+  },
+  "hipotesis": [
+    {
+      "id": "H1",
+      "hipotesis": "Los usuarios interactúan con destinos del tipo que declaran preferir",
+      "prueba": "chi-cuadrado de independencia Preferences x Type; binomial de la tasa de coincidencia",
+      "chi2": 18.346011435124986,
+      "gl": 8,
+      "p_chi2": 0.01877683226710837,
+      "V_cramer": 0.06775761176970437,
+      "tasa_coincidencia": 0.42342342342342343,
+      "tasa_esperada_azar": 0.4,
+      "p_binomial": 0.01745417676626823,
+      "confirmada": true
+    },
+    {
+      "id": "H2",
+      "hipotesis": "La calificación es mayor si el destino coincide con la preferencia",
+      "prueba": "Mann-Whitney U (unilateral)",
+      "media_coincide": 2.9397163120567376,
+      "media_no_coincide": 2.9817708333333335,
+      "p": 0.7458409347394569,
+      "confirmada": false
+    },
+    {
+      "id": "H3",
+      "hipotesis": "Los destinos con mayor 'Popularity' reciben más interacciones",
+      "prueba": "correlación de Spearman",
+      "rho": -0.011318855534351776,
+      "p": 0.7207194594883477,
+      "confirmada": false
+    },
+    {
+      "id": "H4",
+      "hipotesis": "Los destinos con mayor 'Popularity' reciben mejores calificaciones",
+      "prueba": "correlación de Spearman",
+      "rho": 0.03308852319489609,
+      "p": 0.13927321466761716,
+      "confirmada": false
+    },
+    {
+      "id": "H5a",
+      "hipotesis": "La calificación depende del tipo de destino",
+      "prueba": "Kruskal-Wallis",
+      "H": 1.9841610743569136,
+      "p": 0.7386722593253797,
+      "medias": {
+        "Adventure": 2.9644549763033177,
+        "Beach": 2.973684210526316,
+        "City": 2.9414893617021276,
+        "Historical": 3.036764705882353,
+        "Nature": 2.9029126213592233
+      },
+      "confirmada": false
+    },
+    {
+      "id": "H5b",
+      "hipotesis": "La calificación depende del género",
+      "prueba": "Kruskal-Wallis",
+      "H": 0.4698525632996809,
+      "p": 0.4930550041354871,
+      "medias": {
+        "Female": 2.9426877470355732,
+        "Male": 2.9858012170385395
+      },
+      "confirmada": false
+    },
+    {
+      "id": "H5c",
+      "hipotesis": "La calificación depende del número de niños",
+      "prueba": "Kruskal-Wallis",
+      "H": 0.6253505142152088,
+      "p": 0.7314874193427847,
+      "medias": {
+        "0": 2.931185944363104,
+        "1": 2.9908536585365852,
+        "2": 2.9711684370257965
+      },
+      "confirmada": false
+    },
+    {
+      "id": "H6",
+      "hipotesis": "Un mismo usuario repite el tipo de destino más que el azar",
+      "prueba": "permutación (2.000) de la fracción de pares del mismo usuario con igual tipo",
+      "usuarios_con_2_o_mas": 606,
+      "frac_pares_mismo_tipo": 0.20321931589537223,
+      "esperado_azar": 0.20006036217303824,
+      "p_valor_permutacion": 0.376,
+      "confirmada": false
+    },
+    {
+      "id": "H7",
+      "hipotesis": "El texto de la reseña corresponde al tipo de destino reseñado",
+      "prueba": "chi-cuadrado texto x Type",
+      "chi2": 3.6946448419086,
+      "p": 0.8835697351602294,
+      "resenas_playa_en_no_playa": 268,
+      "confirmada": false
+    }
+  ]
+}
