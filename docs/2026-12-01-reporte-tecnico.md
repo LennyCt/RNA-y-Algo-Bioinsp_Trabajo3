@@ -15,8 +15,9 @@ excerpt: "Reporte técnico del Trabajo 3: pronóstico de demanda y flota, conduc
 
 > Estado del documento: el Módulo 1 está redactado con los resultados de la corrida completa
 > (búsqueda de hiperparámetros y 30 semillas). El Módulo 2 está completo salvo la descripción del
-> conjunto según sus autores. El Módulo 3 y las secciones comunes marcadas como PENDIENTE se completan
-> después. La fundamentación común (sección 2) está redactada para los módulos 1 y 2.
+> conjunto según sus autores. El Módulo 3 está redactado con los resultados de la corrida completa
+> (`python models/modulo3/pipeline.py`). Las secciones comunes marcadas como PENDIENTE se completan
+> después.
 > Los valores marcados **[VERIFICAR]** deben confirmarse con
 > la fuente primaria antes de entregar.
 
@@ -77,7 +78,9 @@ la de densidad de la normal estándar):
   dispersión de la binomial negativa (módulo 1).
 - **Softmax:** $$p_k = e^{z_k} / \sum_j e^{z_j}$$, con derivada
   $$\partial p_k/\partial z_j = p_k(\mathbb{1}[k=j] - p_j)$$. Salida de las 5 clases (módulo 2).
-- PENDIENTE: agregar las activaciones del módulo 3.
+- En el módulo 3: ReLU en las capas ocultas de las dos torres; sigmoide sobre el puntaje
+  $$s(u,i)$$ en las pérdidas BCE y BPR, y *softmax* sobre los puntajes del lote en la pérdida
+  *softmax* (sección 5.7).
 
 Las activaciones de salida no se eligen por desempeño sino por el **rango de la variable**:
 - la exponencial garantiza una media de conteos positiva;
@@ -1258,7 +1261,615 @@ se proponen:
 
 # 5. Módulo 3: recomendación de destinos de viaje
 
-PENDIENTE.
+## 5.1 Caso de uso
+
+La empresa abrirá una línea de turismo internacional con destinos en India y quiere sugerir a cada
+cliente los destinos que probablemente le interesen.
+
+- **Momento y canal.** La recomendación se muestra en la aplicación o en el sitio web, cuando el
+  cliente inicia sesión o abre la sección de turismo, y en un correo mensual de campaña.
+- **Cuántos destinos (K).** Se muestran $$K = 10$$ destinos, lo que cabe en un carrusel de la
+  aplicación. Las métricas se reportan también para $$K \in \{1, 3, 5, 20, 50\}$$.
+- **Información disponible en ese momento.** Del cliente se conocen las preferencias que declaró al
+  registrarse (dos tipos de destino), el género, el número de adultos y de niños del grupo, y su
+  historial de visitas y reseñas. Del destino se conocen el tipo, el estado, la mejor temporada y la
+  calificación media de popularidad. Un cliente nuevo solo tiene su perfil.
+- **Decisión.** El modelo ordena el catálogo y el canal muestra los $$K$$ primeros. Un error
+  cuesta poco por vez, pero si las recomendaciones fallan de forma repetida el cliente deja de
+  mirarlas.
+
+## 5.2 Datos
+
+Se usó el *Travel Recommendation Dataset* (Mehra, s. f.), con 4 archivos (Tabla 17). Los datos
+procesados están en `models/modulo3/outputs/datos/` y no incluyen el nombre ni el correo de los
+usuarios.
+
+**Tabla 17.** Conjunto de datos del Módulo 3.
+
+| Archivo | Filas | Variables |
+|---|---|---|
+| `Expanded_Destinations.csv` | 1.000 destinos | `DestinationID`, `Name`, `State`, `Type`, `Popularity` (7,5–9,5), `BestTimeToVisit` |
+| `Final_Updated_Expanded_Users.csv` | 999 usuarios | `UserID`, `Name`, `Email`, `Preferences` (2 tipos), `Gender`, `NumberOfAdults`, `NumberOfChildren` |
+| `Final_Updated_Expanded_UserHistory.csv` | 999 visitas | `HistoryID`, `UserID`, `DestinationID`, `VisitDate`, `ExperienceRating` (1–5) |
+| `Final_Updated_Expanded_Reviews.csv` | 999 reseñas | `ReviewID`, `DestinationID`, `UserID`, `Rating` (1–5), `ReviewText` |
+
+*Fuente:* elaboración propia con datos de Mehra (s. f.).
+
+**Interacciones.** Una visita o una reseña cuenta como interacción implícita, es decir, como señal
+de interés del usuario por el destino. Ningún par usuario–destino aparece en los dos archivos, así
+que hay 1.998 pares únicos. De los 999 usuarios, 858 tienen al menos una interacción, y 866 de los
+1.000 destinos reciben al menos una. La densidad de la matriz usuario–destino es 0,200 %. Las
+calificaciones son enteros de 1 a 5, con media de 2,96. No hay valores nulos, filas duplicadas ni
+ids inexistentes.
+
+**¿Reales o sintéticos?** La página de Kaggle no documenta el origen de los datos. El análisis
+muestra patrones que solo produce un generador por programa (`preparar.py`,
+`resumen_datos.json`):
+
+- **Destinos.** Los 1.000 `DestinationID` corresponden a **solo 5 lugares** (Taj Mahal, Goa
+  Beaches, Jaipur City, Kerala Backwaters y Leh Ladakh), que se repiten en ciclo: el lugar es
+  `DestinationID mod 5`. El tipo, el estado y la temporada dependen solo del lugar. Lo único que
+  distingue a los 200 "destinos" de un mismo lugar es un valor de `Popularity` aleatorio.
+- **Usuarios.** Las preferencias siguen `UserID mod 3` (3 combinaciones de 333 usuarios cada una).
+  Hay 20 nombres y 20 correos (`nombre@example.com`) para 999 usuarios.
+- **Fechas.** `VisitDate` toma solo 3 valores, asignados según `HistoryID mod 3`.
+- **Reseñas.** `ReviewText` toma 3 valores, asignados según `ReviewID mod 3`. El texto no
+  corresponde al destino: 268 reseñas de destinos que no son de playa dicen "Loved the beaches!"
+  (H7, sección 5.3).
+
+**Qué implica.** Los datos son sintéticos. Las conclusiones sobre preferencias, métricas y
+negocio valen para este generador, no para clientes reales. Sirven para validar el flujo
+(partición, modelos, métricas, app), pero no para decidir una campaña real. La sección 5.3 muestra
+además que las interacciones son esencialmente aleatorias.
+
+## 5.3 Análisis descriptivo
+
+**Distribución de las interacciones.** La cola larga es moderada (Figura 36): el 10 % de destinos
+más visitado concentra el 23,6 % de las interacciones, y el índice de Gini de interacciones por
+destino es 0,38. El 62 % de los usuarios con interacciones tiene solo 1 o 2. Ningún destino tiene
+más de 7 interacciones, ni ningún usuario más de 7. Hay 141 usuarios y 134 destinos sin ninguna.
+
+![Figura 36]({{ '/assets/m3/m3_cola_larga.png' | relative_url }})
+
+*Figura 36.* Interacciones por usuario y por destino, y cola larga de los destinos ordenados por
+número de interacciones, con su curva de Lorenz. *Fuente:* elaboración propia con datos de Mehra
+(s. f.).
+
+**Hipótesis sobre qué explica las preferencias.** Antes de modelar se plantearon 7 hipótesis y se
+probaron con pruebas estadísticas (Tabla 18; `descriptivo.py`).
+
+**Tabla 18.** Hipótesis sobre las preferencias y su resultado.
+
+| Id | Hipótesis | Prueba | Resultado | ¿Se confirma? |
+|---|---|---|---|---|
+| H1 | Los usuarios eligen destinos del tipo que declaran preferir | $$\chi^2$$ Preferencias × Tipo; binomial | 42,3 % de coincidencia vs. 40,0 % al azar; $$p = 0{,}017$$; V de Cramér = 0,07 | Sí, con efecto mínimo |
+| H2 | Califican mejor si el destino coincide con su preferencia | Mann-Whitney | 2,94 vs. 2,98; $$p = 0{,}75$$ | No |
+| H3 | Los destinos con mayor `Popularity` reciben más interacciones | Spearman | $$\rho = -0{,}01$$; $$p = 0{,}72$$ | No |
+| H4 | Los destinos con mayor `Popularity` reciben mejores calificaciones | Spearman | $$\rho = 0{,}03$$; $$p = 0{,}14$$ | No |
+| H5 | La calificación depende del tipo, del género o de los niños | Kruskal-Wallis | $$p = 0{,}74$$; $$0{,}49$$; $$0{,}73$$ | No |
+| H6 | Un usuario repite el tipo de destino más que el azar | Permutación (2.000) | 20,3 % de pares del mismo tipo vs. 20,0 %; $$p = 0{,}38$$ | No |
+| H7 | El texto de la reseña describe el destino reseñado | $$\chi^2$$ Texto × Tipo | $$p = 0{,}88$$ | No |
+
+*Fuente:* elaboración propia.
+
+Solo se confirma H1, y con un efecto muy pequeño (Figura 37). Además, la asociación no sigue del
+todo a la preferencia: el grupo "City, Historical" no visita más ciudades ni sitios históricos. El
+exceso viene de "Beaches, Historical" hacia Historical y de "Nature, Adventure" hacia Nature.
+H6 es la base del filtrado colaborativo: si un usuario no repite gustos, su historial no predice su
+próxima elección. Su rechazo anticipa que ningún modelo colaborativo superará al azar. La
+calificación tampoco tiene estructura (Figura 38): se reparte casi uniforme de 1 a 5 en todos los
+tipos.
+
+![Figura 37]({{ '/assets/m3/m3_preferencias_vs_tipo.png' | relative_url }})
+
+*Figura 37.* Interacciones según la preferencia declarada y el tipo de destino (el color es el
+residuo de Pearson) y fracción de interacciones con un tipo preferido frente a la esperada al azar.
+*Fuente:* elaboración propia.
+
+![Figura 38]({{ '/assets/m3/m3_calificaciones.png' | relative_url }})
+
+*Figura 38.* Distribución de la calificación por tipo de destino y según si el destino coincide con
+la preferencia. *Fuente:* elaboración propia.
+
+## 5.4 Partición
+
+No hay fechas útiles: `VisitDate` tiene 3 valores asignados en ciclo y las reseñas no tienen fecha.
+Por eso la partición no es temporal, sino por usuario (`particion.py`, semilla 42):
+
+1. **Usuarios nuevos.** El 15 % de los usuarios con interacciones (129 usuarios, 280
+   interacciones) se aparta completo. Simula clientes sin historial y sirve para la pregunta de
+   negocio 1.
+2. **Leave-one-out aleatorio** para el resto. A cada usuario con 2 o más interacciones se le aparta
+   una para prueba (525 usuarios). A cada usuario con 3 o más, otra para validación (280). Las
+   demás (913) van a entrenamiento.
+
+El código verifica que ningún par usuario–destino de validación o prueba esté en entrenamiento y que
+ningún usuario nuevo aparezca en entrenamiento. Al evaluar se excluyen de la lista los destinos que
+el usuario ya tiene. 208 de los 525 destinos de prueba nunca aparecen en entrenamiento. Para un
+modelo puramente colaborativo esos destinos son irrecomendables; solo las variables de contenido
+pueden ubicarlos.
+
+**Pocas y muchas interacciones.** Se llama "pocas" a los usuarios con 1 interacción de
+entrenamiento (413 de los 525 de prueba) y "muchas" a los que tienen 2 o más (112). La partición deja
+pocos usuarios con historial largo, porque el 62 % tiene 1 o 2 interacciones en total.
+
+## 5.5 Modelos de referencia
+
+Todos los modelos usan las mismas particiones, la misma exclusión de destinos ya vistos y la misma
+evaluación (`evaluacion.py`).
+
+- **Aleatorio.** Ordena el catálogo al azar. Marca el nivel de azar: con 1 destino relevante entre
+  unos 998 candidatos, $$\mathbb{E}[\text{Recall@10}] \approx 10/998 = 0{,}010$$.
+- **Popularidad.** Ordena por número de interacciones en entrenamiento, con desempate por el
+  atributo `Popularity`.
+- **Contenido (preferencias).** Regla sin entrenamiento: primero los destinos de un tipo preferido,
+  luego por `Popularity`. Funciona igual para usuarios nuevos.
+- **ItemKNN** (Sarwar et al., 2001). Similitud coseno ítem–ítem sobre la matriz binaria de
+  entrenamiento, con $$k$$ vecinos y *shrinkage*. Se eligió en malla ($$k \in \{5, 20, 50, 200\}$$,
+  *shrink* $$\in \{0, 10\}$$, 8 configuraciones): $$k = 20$$, *shrink* 0.
+- **iALS** (Hu et al., 2008). Factorización de matrices para *feedback* implícito. Se eligió en
+  malla (factores $$\in \{8, 16, 32, 64\}$$, $$\lambda \in \{0{,}01; 0{,}1; 1\}$$,
+  $$\alpha \in \{1, 10, 40\}$$, 36 configuraciones): 8 factores, $$\lambda = 0{,}01$$,
+  $$\alpha = 10$$.
+
+**Desempate.** Todos los modelos suman a sus puntajes un ruido de $$10^{-6}$$ con semilla fija.
+Sin él, los empates (frecuentes en popularidad y en ItemKNN con matrices tan dispersas) favorecen a
+los ids bajos, y la métrica cambia sin que el modelo aprenda nada.
+
+## 5.6 Red neuronal: modelo de dos torres
+
+Se usó un modelo de dos torres (Covington et al., 2016; Yi et al., 2019) que, además de los ids,
+recibe variables de contenido del usuario y del destino (Figura 39):
+
+- **Torre de usuario.** *Embedding* del id del usuario concatenado con 12 variables de contenido:
+  multi-*hot* de las 5 preferencias y *one-hot* de género, adultos y niños.
+- **Torre de destino.** *Embedding* del id del destino concatenado con 16 variables: *one-hot* de
+  tipo, estado y temporada, y `Popularity` estandarizada.
+- **Puntaje.** Cada torre es un MLP con ReLU y *dropout*. El puntaje es el producto punto
+  $$s(u,i) = \mathbf{e}_u^\top \mathbf{e}_i$$. Se eligió el producto punto y no un MLP sobre la
+  concatenación porque, con una selección cuidadosa de hiperparámetros, el producto punto suele
+  superar a la similitud aprendida por un MLP (Rendle et al., 2020). Además permite precalcular los
+  vectores de los destinos.
+- **Arranque en frío.** El índice 0 del *embedding* de usuario es "desconocido". Al entrenar, el
+  id de cada usuario se reemplaza por 0 con probabilidad $$p_{\text{desc}}$$. Así la red aprende a
+  recomendar solo con el perfil, que es lo que se usa con los usuarios nuevos.
+
+![Figura 39]({{ '/assets/m3/m3_arquitectura.png' | relative_url }})
+
+*Figura 39.* Arquitectura final de dos torres: dimensiones de cada capa, activaciones y parámetros
+entrenables (23.104). *Fuente:* elaboración propia.
+
+**Justificación de las decisiones.**
+
+- **Dimensión de los *embeddings*.** Se buscó en $$\{8, 16, 32, 64\}$$. Con 913 interacciones
+  de entrenamiento, un *embedding* de 64 para 1.000 usuarios y 1.000 destinos tiene 128.000
+  parámetros: más de 100 por interacción. La búsqueda eligió 8, con 16.000 parámetros de
+  *embedding*. Aun así, la red tiene 25 veces más parámetros que interacciones.
+- **Muestreo de negativos.** Con BCE y BPR, se toman $$n_{\text{neg}} \in \{1, 4, 8\}$$
+  negativos por positivo, uniformes sobre el catálogo. El muestreo es uniforme porque el catálogo
+  es pequeño (1.000 destinos) y la popularidad es plana (Gini 0,38). Con *softmax*, los negativos
+  son los demás destinos del lote (*in-batch*), excluyendo las repeticiones del mismo destino.
+- **Función de pérdida.** Se buscó entre BCE con negativos, BPR (Rendle et al., 2009) y *softmax*
+  en el lote (sección 5.7). La búsqueda eligió *softmax*.
+
+**Búsqueda de hiperparámetros.** Se usó búsqueda aleatoria (Bergstra y Bengio, 2012) de 30
+configuraciones sobre 9 dimensiones (5.832 combinaciones posibles), seleccionando por NDCG@10 de
+validación. Se prefirió la búsqueda aleatoria a la búsqueda en malla porque, con pocas dimensiones
+relevantes, explora más valores de cada una con el mismo presupuesto. El entrenamiento usa AdamW
+(sección 2.4) con lotes de 256, hasta 60 épocas y parada temprana con paciencia de 10 sobre la
+pérdida de validación. Se eligió la pérdida y no el NDCG porque, con 280 usuarios de validación,
+un acierto más o menos cambia el NDCG en 0,0036, y ese ruido detendría el entrenamiento al azar.
+
+La mejor configuración fue: *embedding* 8, salida 32, una capa oculta de 64, *dropout* 0,5,
+$$p_{\text{desc}} = 0{,}5$$, *softmax*, tasa 0,01, decaimiento $$10^{-5}$$. Obtuvo NDCG@10 de
+validación de 0,0079 (Figura 40). Pero las 30 configuraciones van de 0 a 0,008, con media 0,0038.
+Esa dispersión es del mismo orden que el ruido de muestreo de 280 usuarios. La "mejor"
+configuración se eligió en buena parte por suerte, y su ventaja en validación no se mantiene en
+prueba (sección 5.8). *Softmax* tuvo la mejor media (0,0051, frente a 0,0029 de BCE y 0,0031 de
+BPR), pero con 7 a 12 configuraciones por pérdida esa diferencia tampoco es concluyente. La
+búsqueda tardó 15 s en CPU.
+
+![Figura 40]({{ '/assets/m3/m3_busqueda.png' | relative_url }})
+
+*Figura 40.* NDCG@10 de validación de las 30 configuraciones de la búsqueda aleatoria, por función
+de pérdida, y su media (± desviación) según la dimensión del *embedding*. *Fuente:* elaboración
+propia.
+
+**Curvas de aprendizaje.** La pérdida de entrenamiento baja durante todas las épocas, pero la de
+validación es mínima en la primera y luego sube (Figura 41). La red memoriza el ruido de
+entrenamiento sin aprender nada que generalice. La parada temprana restaura los pesos de la época 1.
+
+![Figura 41]({{ '/assets/m3/m3_curvas_aprendizaje.png' | relative_url }})
+
+*Figura 41.* Pérdida de entrenamiento y validación, y NDCG@10 de validación por época. La línea roja
+marca la época que eligió la parada temprana. *Fuente:* elaboración propia.
+
+## 5.7 Fundamentación matemática del módulo
+
+**Factorización de matrices para *feedback* implícito (iALS).** Sea $$r_{ui} = 1$$ si el usuario
+$$u$$ interactuó con el destino $$i$$ y 0 si no. Se define la preferencia
+$$p_{ui} = \mathbb{1}[r_{ui} > 0]$$ y la confianza $$c_{ui} = 1 + \alpha r_{ui}$$. El modelo
+aproxima $$p_{ui} \approx \mathbf{x}_u^\top \mathbf{y}_i$$ con vectores de $$f$$ factores y
+minimiza (Hu et al., 2008):
+
+$$
+\min_{X, Y} \sum_{u,i} c_{ui}\,\big(p_{ui} - \mathbf{x}_u^\top \mathbf{y}_i\big)^2
++ \lambda \Big(\sum_u \lVert \mathbf{x}_u \rVert^2 + \sum_i \lVert \mathbf{y}_i \rVert^2\Big).
+$$
+
+Con $$Y$$ fijo, el problema es una regresión ridge ponderada para cada usuario, con solución
+cerrada (y lo mismo para cada destino con $$X$$ fijo):
+
+$$
+\mathbf{x}_u = \big(Y^\top C^u Y + \lambda I\big)^{-1} Y^\top C^u \mathbf{p}_u, \qquad
+Y^\top C^u Y = Y^\top Y + Y^\top (C^u - I)\, Y .
+$$
+
+El término $$Y^\top Y$$ es común a todos los usuarios, y $$C^u - I$$ solo es distinto de cero en
+los destinos que el usuario tiene. Por eso cada actualización cuesta $$O(f^2 n_u + f^3)$$. Se
+alternan 15 iteraciones.
+
+**Modelo de dos torres.** Para el usuario $$u$$ con contenido $$\mathbf{x}_u$$ y el destino
+$$i$$ con contenido $$\mathbf{x}_i$$:
+
+$$
+\mathbf{e}_u = g_U\big([\,E_U[u]\,;\ \mathbf{x}_u\,]\big), \qquad
+\mathbf{e}_i = g_I\big([\,E_I[i]\,;\ \mathbf{x}_i\,]\big), \qquad
+s(u,i) = \mathbf{e}_u^\top \mathbf{e}_i ,
+$$
+
+donde $$E_U$$ y $$E_I$$ son las tablas de *embeddings* y $$g$$ es un MLP:
+$$g(\mathbf{z}) = W_2\,\mathrm{Dropout}(\mathrm{ReLU}(W_1 \mathbf{z} + b_1)) + b_2$$. Si se
+eliminan las variables de contenido y los MLP, queda $$s = E_U[u]^\top E_I[i]$$: es la
+factorización de matrices. La red la generaliza.
+
+**Derivación de las pérdidas a partir de un modelo probabilístico.**
+
+- **BCE con muestreo de negativos.** Se supone que cada par observado es un ensayo de Bernoulli
+  con $$P(y_{ui} = 1) = \sigma(s(u,i))$$. Los pares no observados son en su mayoría negativos, y
+  como hay casi $$10^6$$, se toman $$n_{\text{neg}}$$ al azar por cada positivo. La
+  log-verosimilitud negativa de un positivo $$(u,i)$$ y sus negativos $$j_1, \dots, j_n$$ es:
+
+  $$
+  \ell_{\text{BCE}} = -\log \sigma\big(s(u,i)\big) - \sum_{k=1}^{n} \log\big(1 - \sigma(s(u,j_k))\big).
+  $$
+
+- **BPR** (Rendle et al., 2009). Se modela la probabilidad de que el usuario prefiera el destino
+  observado $$i$$ al no observado $$j$$ como $$P(i \succ_u j) = \sigma(s(u,i) - s(u,j))$$. Con
+  una previa gaussiana sobre los parámetros, $$\theta \sim \mathcal{N}(0, \lambda^{-1} I)$$, el
+  estimador MAP minimiza:
+
+  $$
+  \ell_{\text{BPR}} = -\sum_{(u,i,j)} \log \sigma\big(s(u,i) - s(u,j)\big) + \lambda \lVert\theta\rVert^2 ,
+  $$
+
+  donde el término $$\lambda\lVert\theta\rVert^2$$ es el decaimiento de pesos (sección 2.5). BPR
+  optimiza el orden y no la probabilidad, que es lo que mide una métrica de ranking.
+
+- ***Softmax* en el lote.** Se modela la elección del usuario como una categórica sobre todo el
+  catálogo: $$P(i \mid u) = e^{s(u,i)} / \sum_{j} e^{s(u,j)}$$. La entropía cruzada es
+  $$-s(u,i) + \log \sum_j e^{s(u,j)}$$. La suma sobre todo el catálogo se aproxima con los
+  destinos del lote $$\mathcal{B}$$:
+
+  $$
+  \ell_{\text{softmax}} = -\log \frac{e^{s(u,i)}}{\sum_{j \in \mathcal{B}} e^{s(u,j)}} .
+  $$
+
+  Esta aproximación está sesgada: un destino frecuente aparece más veces como negativo y se
+  penaliza de más. Yi et al. (2019) lo corrigen restando $$\log q_j$$ (la probabilidad de muestreo)
+  al puntaje. Aquí no se aplicó la corrección, porque la popularidad es casi plana.
+
+Las activaciones del módulo son ReLU en las torres y la sigmoide (en BCE y BPR) o el *softmax* (en la
+pérdida en el lote) a la salida.
+
+**Métricas.** Para el usuario $$u$$ con destinos relevantes $$R_u$$ (los de prueba) y lista
+recomendada $$L_u^K$$:
+
+$$
+\text{Precision@}K = \frac{|L_u^K \cap R_u|}{K}, \qquad
+\text{Recall@}K = \frac{|L_u^K \cap R_u|}{|R_u|},
+$$
+
+$$
+\text{NDCG@}K = \frac{1}{\text{IDCG@}K} \sum_{p=1}^{K} \frac{\mathbb{1}[L_u^K(p) \in R_u]}{\log_2(p+1)},
+\qquad \text{IDCG@}K = \sum_{p=1}^{\min(K, |R_u|)} \frac{1}{\log_2(p+1)}
+$$
+
+(Järvelin y Kekäläinen, 2002). Todas se promedian sobre usuarios. Con un solo destino relevante,
+Recall@K coincide con la tasa de acierto y Precision@K $$= $$ Recall@K$$/K$$. NDCG premia además
+que el acierto aparezca más arriba.
+
+- **Cobertura del catálogo:** $$|\bigcup_u L_u^K| / |\mathcal{I}|$$, la fracción de destinos que
+  alguna vez se recomiendan.
+- **Concentración:** índice de Gini de las exposiciones (veces que cada destino aparece en las
+  listas). Vale 0 si todos se muestran igual y se acerca a 1 si se muestran pocos.
+- **Concentración por lugar:** índice de Herfindahl–Hirschman (HHI), la suma de los cuadrados de
+  las participaciones de cada lugar. Con 5 lugares, 0,2 es un reparto uniforme y 1 es un solo lugar.
+
+Los intervalos de confianza se calcularon con *bootstrap* sobre usuarios (2.000 réplicas).
+
+## 5.8 Evaluación
+
+**Comparación en prueba.** Ningún modelo se distingue del azar (Tabla 19, Figuras 42 y 43). El
+Recall@10 de todos está entre 0,006 y 0,011, alrededor del valor esperado al azar (0,010). Los
+intervalos de confianza se solapan por completo. Con un acierto en 1 de cada 100 usuarios, cada
+modelo acierta a 3–6 de los 525 usuarios de prueba.
+
+**Tabla 19.** Desempeño en prueba (semilla 42, 525 usuarios), con IC 95 % por *bootstrap* sobre
+usuarios.
+
+| Modelo | Precision@10 | Recall@10 [IC 95 %] | NDCG@10 [IC 95 %] | Cobertura@10 | Gini@10 |
+|---|---|---|---|---|---|
+| Aleatorio | 0,0008 | 0,008 [0,002; 0,017] | 0,0026 [0,0006; 0,0058] | 0,994 | 0,25 |
+| Popularidad | 0,0010 | 0,010 [0,002; 0,019] | 0,0038 [0,0008; 0,0074] | 0,011 | 0,99 |
+| Contenido (preferencias) | 0,0006 | 0,006 [0,000; 0,013] | 0,0024 [0,0000; 0,0056] | 0,027 | 0,98 |
+| ItemKNN | 0,0008 | 0,008 [0,002; 0,017] | 0,0024 [0,0006; 0,0050] | 0,996 | 0,26 |
+| iALS | 0,0008 | 0,008 [0,002; 0,015] | 0,0039 [0,0006; 0,0085] | 0,291 | 0,88 |
+| Dos torres (red) | 0,0011 | 0,011 [0,004; 0,021] | 0,0038 [0,0011; 0,0069] | 0,149 | 0,92 |
+
+*Fuente:* elaboración propia.
+
+**Variabilidad entre semillas (regla de comparación justa).** Cada modelo se corrió con las
+semillas 0 a 29 (Tabla 20, Figura 42). El NDCG@10 medio de la red (0,0040) queda por debajo del
+aleatorio (0,0053) y dentro de su rango (0,0012–0,0135). Popularidad y Contenido son deterministas
+salvo por el desempate, y su variación entre semillas es nula.
+
+**Tabla 20.** NDCG@10 en prueba sobre 30 semillas, presupuesto de búsqueda y complejidad.
+
+| Modelo | Media | Desv. | Mín. | Máx. | Usuarios nuevos (media) | Parámetros entrenables | Configuraciones | Tiempo de búsqueda |
+|---|---|---|---|---|---|---|---|---|
+| Aleatorio | 0,0053 | 0,0030 | 0,0012 | 0,0135 | 0,0066 | 0 | 1 | 0 s |
+| Popularidad | 0,0038 | 0,0000 | 0,0038 | 0,0038 | 0,0038 | 0 | 1 | 0 s |
+| Contenido (preferencias) | 0,0024 | 0,0000 | 0,0024 | 0,0024 | 0,0077 | 0 | 1 | 0 s |
+| ItemKNN | 0,0043 | 0,0025 | 0,0006 | 0,0111 | 0,0038 | 0 (guarda una matriz de similitud de 1.000 × 1.000) | 8 | 0,3 s |
+| iALS | 0,0032 | 0,0016 | 0,0006 | 0,0068 | 0,0038 | 16.000 | 36 | 14 s |
+| Dos torres (red) | 0,0040 | 0,0022 | 0,0000 | 0,0088 | 0,0074 | 23.104 | 30 | 15 s |
+
+*Fuente:* elaboración propia. ItemKNN e iALS no tienen variables de contenido; para usuarios nuevos
+recurren a la popularidad.
+
+![Figura 42]({{ '/assets/m3/m3_comparacion_semillas.png' | relative_url }})
+
+*Figura 42.* NDCG@10 en prueba de cada modelo sobre 30 semillas, para usuarios conocidos y nuevos.
+La línea discontinua es la media del recomendador aleatorio. *Fuente:* elaboración propia.
+
+**Prueba pareada.** Por usuario, la red y cada referencia solo difieren en 9 a 11 de los 525
+usuarios de prueba (`comparar.py`). La diferencia media de NDCG@10 entre la red y cada referencia
+tiene un IC 95 % que contiene el 0 en todos los casos (por ejemplo, red − popularidad: 0,000
+[−0,004; 0,004]; Wilcoxon $$p = 0{,}93$$). Una prueba de Mann-Whitney entre las 30 semillas daría
+"significativa" la ventaja de la red sobre la regla de contenido ($$p < 10^{-6}$$). Pero esa prueba
+compara la variación entre semillas con un modelo que no tiene ninguna, y no la variación entre
+usuarios, que es la que importa. Es un ejemplo de por qué la unidad de comparación debe ser el
+usuario.
+
+![Figura 43]({{ '/assets/m3/m3_metricas_vs_k.png' | relative_url }})
+
+*Figura 43.* Precision, Recall y NDCG en prueba en función de K para cada modelo. *Fuente:*
+elaboración propia.
+
+**Cobertura y concentración.** Aquí sí hay diferencias claras, aunque no de acierto (Figura 44).
+El aleatorio e ItemKNN recomiendan casi todo el catálogo. Con relaciones tan escasas, la similitud
+de ItemKNN es casi siempre 0 y el desempate aleatorio decide la lista. Popularidad recomienda los
+mismos 11 destinos a todos (cobertura 1,1 %, Gini 0,99). La red cubre el 14,9 % del catálogo con
+Gini 0,92: recomienda casi lo mismo a todos los usuarios.
+
+![Figura 44]({{ '/assets/m3/m3_cobertura_concentracion.png' | relative_url }})
+
+*Figura 44.* Cobertura del catálogo en función de K, exposición acumulada según la popularidad del
+destino en entrenamiento y curva de Lorenz de las exposiciones en las listas top-10. *Fuente:*
+elaboración propia.
+
+**Usuarios con pocas y muchas interacciones.** La red obtiene NDCG@10 de 0,0100 con los 112
+usuarios con muchas interacciones y de 0,0022 con los 413 con pocas (Figura 45). Pero el IC 95 % del
+grupo "muchas" va de 0 a 0,022 y contiene al aleatorio (0,0032). Con 112 usuarios y uno o dos
+aciertos, la diferencia no es distinguible del azar. Ningún modelo tiene un desempeño
+significativamente distinto entre los dos grupos.
+
+![Figura 45]({{ '/assets/m3/m3_pocas_muchas.png' | relative_url }})
+
+*Figura 45.* NDCG@10 en prueba para usuarios con pocas (1) y muchas (2 o más) interacciones de
+entrenamiento, con IC 95 % por *bootstrap*. *Fuente:* elaboración propia.
+
+**Recomendaciones para 5 usuarios con perfiles distintos.** Se eligió un usuario de cada grupo de
+preferencias (el más activo de cada uno), un usuario con acierto y uno con una sola interacción
+(Tabla 21; `evaluacion/usuarios_ejemplo.csv`).
+
+**Tabla 21.** Recomendaciones de la red para 5 usuarios de prueba.
+
+| Usuario | Preferencias | Historial (entrenamiento) | Destino de prueba | Top-10 de la red | ¿Acierto? |
+|---|---|---|---|---|---|
+| 454 | Beaches, Historical | Kerala (5), Jaipur (5), Jaipur (3), Goa (2), Leh (5) | Leh Ladakh | 10 ids de Leh Ladakh | No |
+| 234 | City, Historical | Goa (1), Kerala (2), Leh (5), Goa (2), Leh (3) | Taj Mahal | 10 ids de Leh Ladakh | No |
+| 20 | Nature, Adventure | Jaipur (2), Kerala (4), Taj (3), Taj (5), Kerala (4) | Kerala Backwaters | 10 ids de Leh Ladakh | No |
+| 69 | City, Historical | Kerala (1) | Leh Ladakh (id 170) | 10 ids de Leh Ladakh, entre ellos el 170 | Sí |
+| 1 | Beaches, Historical | Goa (3) | Taj Mahal | 10 ids de Leh Ladakh | No |
+
+*Fuente:* elaboración propia. Entre paréntesis, la calificación de cada visita o reseña.
+
+**¿Tienen sentido?** No. La red recomienda los mismos ids de Leh Ladakh, con `Popularity` baja
+(7,5–8,1), a usuarios con perfiles opuestos. El usuario 454 prefiere playas y sitios históricos;
+el 20, naturaleza y aventura. El único acierto (usuario 69) coincide con la tasa esperada al azar:
+el 1,1 % de 525 usuarios son 6. Una recomendación sensata para el usuario 1 serían playas de Goa o
+el Taj Mahal, que es lo que hace la regla de contenido.
+
+El colapso es coherente con la falta de señal (Tabla 18): sin nada que aprender, la red converge
+a una lista casi fija. No se encontró por qué prefiere ids de Leh Ladakh con `Popularity` baja. Se
+probó una hipótesis: que la pérdida *softmax* en el lote, que penaliza de más a los destinos
+frecuentes (Yi et al., 2019), empujara la lista hacia destinos nunca vistos en entrenamiento. Los
+datos no la apoyan: el 38 % de los destinos recomendados nunca se vio en entrenamiento, casi lo
+mismo que en el catálogo (39 %).
+
+**Proyección de los *embeddings*.** La salida de la torre de destino forma 5 grupos limpios, uno
+por tipo (silueta 0,60 con t-SNE y 0,67 con UMAP; Figura 46). Pero los grupos no los aprendió la
+red de los usuarios: el tipo entra como variable de contenido, y como cada tipo es un solo lugar,
+los 200 destinos de un tipo comparten todas las variables menos `Popularity`. Dentro de cada grupo,
+el orden sigue a `Popularity`. El *embedding* de id, que es la parte aprendida de las
+interacciones, no tiene ninguna estructura (silueta −0,02): las interacciones no enseñaron nada que
+agrupe a los destinos.
+
+![Figura 46]({{ '/assets/m3/m3_embeddings.png' | relative_url }})
+
+*Figura 46.* Proyección en dos dimensiones de los destinos con t-SNE (van der Maaten y Hinton,
+2008) y UMAP (McInnes et al., 2018): salida de la torre de destino y solo el *embedding* de id,
+coloreados por tipo. Se indica el coeficiente de silueta (Rousseeuw, 1987) respecto al tipo.
+*Fuente:* elaboración propia.
+
+**Control positivo: ¿el código detecta señal cuando la hay?** Un resultado nulo puede deberse a los
+datos o a un error de código (una fuga, una máscara mal aplicada, una métrica mal calculada). Para
+distinguirlo, se generaron interacciones sintéticas **con** señal conocida y se corrió el mismo
+flujo (`control_positivo.py`). Se conservaron los mismos usuarios, el mismo catálogo y el mismo
+número de interacciones por usuario. Cada interacción es de un tipo preferido con probabilidad 0,8,
+y dentro del tipo el destino se elige con peso $$e^{2 z(\text{Popularity})}$$.
+
+Con esos datos los modelos se separan claramente del azar (Figura 47). Con 10 semillas, el NDCG@10
+pasa a:
+- 0,054 la regla de contenido;
+- 0,029 la popularidad;
+- 0,026 iALS;
+- 0,019 la red;
+- 0,004 el aleatorio.
+
+Con usuarios nuevos, la regla de contenido llega a 0,093 y la red a 0,028. Esto descarta un error
+de código. También muestra que, aun con señal, la red no supera a una regla que coincide con el
+mecanismo que generó los datos, y que su variabilidad entre semillas es alta (desviación 0,014).
+
+![Figura 47]({{ '/assets/m3/m3_control_positivo.png' | relative_url }})
+
+*Figura 47.* NDCG@10 en prueba (media ± desviación, 10 semillas) con los datos reales y con datos
+sintéticos con señal conocida, para usuarios conocidos y nuevos. *Fuente:* elaboración propia.
+
+**Sensibilidad al nivel del ítem.** Como los 1.000 destinos son 5 lugares, se repitió todo el flujo
+recomendando lugares ($$K = 1$$; `--set data.nivel_item=lugar`). El acierto al azar es mucho más
+alto, porque el usuario elige entre unos 3 lugares que aún no visitó. Las conclusiones no cambian:
+el Hit@1 de la red (0,326 ± 0,032 en 30 semillas) está dentro del rango del aleatorio (0,305 ±
+0,020; mínimo 0,257, máximo 0,346), y la prueba pareada contra la popularidad tiene un IC 95 % de
+[−0,048; 0,067]. Las figuras de este análisis están en `outputs/nivel_lugar/figures/`.
+
+## 5.9 Preguntas de negocio
+
+**1. Usuarios nuevos.** Se compararon cuatro estrategias sobre los 129 usuarios apartados por
+completo, de los que solo se conoce el perfil (Tabla 22, Figura 48).
+
+**Tabla 22.** Estrategias para usuarios sin historial (NDCG@10 y Recall@10 en prueba, 30 semillas).
+
+| Estrategia | NDCG@10 (media ± desv.) | Recall@10 | Cobertura@10 |
+|---|---|---|---|
+| Aleatorio | 0,0066 ± 0,0046 | 0,011 | 73 % |
+| Popularidad | 0,0038 ± 0 | 0,007 | 1 % |
+| Contenido (preferencias declaradas) | 0,0077 ± 0 | 0,011 | 2,5 % |
+| Dos torres con id desconocido | 0,0074 ± 0,0043 | 0,012 | 14 % |
+
+*Fuente:* elaboración propia.
+
+En estos datos, ninguna estrategia supera al azar. La recomendación para la empresa es usar la
+**regla por preferencias declaradas**:
+- empata con la red en desempeño;
+- no requiere entrenamiento;
+- se puede explicar al cliente ("porque te gustan las playas");
+- es la que mejor funciona cuando hay señal (control positivo: 0,093 frente a 0,028 de la red).
+
+Al registrarse, el cliente debería elegir sus preferencias de una lista. Es la misma lista que usa
+la aplicación web.
+
+![Figura 48]({{ '/assets/m3/m3_usuarios_nuevos.png' | relative_url }})
+
+*Figura 48.* NDCG@10 de cada estrategia para usuarios nuevos sobre 30 semillas. *Fuente:*
+elaboración propia.
+
+**2. Concentración de la demanda.** Si cada uno de los 525 usuarios de prueba reservara su primera
+recomendación (Figura 49):
+- **Popularidad** enviaría a todos al Taj Mahal: el 100 % de las primeras recomendaciones y el
+  49,6 % del top-10 (HHI 0,34).
+- **La red** también concentra (HHI 0,33). Reparte el top-10 entre Leh Ladakh (38 %), Taj Mahal
+  (34 %) y Kerala (27 %), y casi no recomienda Goa (0 %) ni Jaipur (1 %).
+- **El aleatorio, ItemKNN e iALS** reparten cerca de un 20 % por lugar (HHI 0,20–0,21), parecido a
+  la demanda real de prueba (16–22 % por lugar).
+
+Con un cupo supuesto de 120 viajeros por lugar al mes (`negocio.cupos_por_lugar`), la red
+excedería el cupo de Leh Ladakh (200 viajeros), Taj Mahal (177) y Kerala (140), y dejaría vacíos
+Goa y Jaipur. La popularidad excedería el cupo del Taj Mahal más de 4 veces. Para la empresa, eso
+significa buses llenos hacia unos destinos y sillas vacías hacia otros. Y la concentración la
+produce el modelo, no la demanda de los clientes. Si se usara un recomendador así, convendría
+limitar la exposición por lugar a su capacidad y mezclar las listas con diversidad.
+
+![Figura 49]({{ '/assets/m3/m3_concentracion_lugares.png' | relative_url }})
+
+*Figura 49.* Reparto de las recomendaciones top-10 por lugar y usuarios que irían a cada lugar si
+reservaran la primera recomendación, frente a un cupo supuesto de 120. *Fuente:* elaboración propia.
+
+**3. Campaña de un solo destino.**
+
+*Supuestos.*
+- Se promociona un lugar a 300 usuarios.
+- La conversión es que el siguiente destino del usuario (el de prueba) sea ese lugar.
+- El 5 % de las conversiones se vuelve un viaje comprado (`negocio.tasa_clic_a_viaje`; es un
+  supuesto, no un dato).
+- Solo son elegibles los usuarios que aún no han interactuado con el lugar.
+
+*Estrategias comparadas.*
+- los 300 usuarios con mayor puntaje de la red para ese lugar;
+- el grupo de preferencias con más afinidad histórica por el lugar;
+- 300 usuarios al azar (Tabla 23, Figura 50).
+
+**Tabla 23.** Tasa de conversión esperada por lugar y estrategia (IC 95 %), con 300 usuarios.
+
+| Lugar | Red (top-300) | Segmento con más afinidad | Al azar | Conversiones esperadas (red) | Viajes esperados (red) |
+|---|---|---|---|---|---|
+| Goa Beaches | 23,0 % [18,3; 28,0] | 21,1 % (Beaches, Historical) | 20,3 % | 69 | 3,5 |
+| Jaipur City | 12,7 % [9,0; 16,3] | 14,9 % (City, Historical) | 14,3 % | 38 | 1,9 |
+| Kerala Backwaters | 22,3 % [17,7; 27,0] | 26,4 % (Nature, Adventure) | 22,7 % | 67 | 3,4 |
+| Leh Ladakh | 22,7 % [18,0; 27,3] | 24,5 % (Nature, Adventure) | 23,0 % | 68 | 3,4 |
+| Taj Mahal | 21,0 % [16,3; 25,7] | 23,2 % (Beaches, Historical) | 19,0 % | 63 | 3,2 |
+
+*Fuente:* elaboración propia. Los segmentos tienen entre 106 y 123 usuarios elegibles, no 300.
+
+Ninguna estrategia de segmentación se distingue del azar: todos los intervalos se solapan. Si la
+empresa tuviera que promocionar un solo lugar este mes, el modelo no ayuda a elegir. Lo mostraría
+a todos los usuarios elegibles y elegiría el lugar por margen, capacidad y temporada. Por la
+temporada, Leh Ladakh (abril–junio) o Kerala (septiembre–marzo), según el mes. Esperaría unas 60–70
+conversiones y 3–4 viajes por cada 300 usuarios, igual que con una selección al azar.
+
+En una primera versión, la red sí parecía ganar a nivel de lugar (33 % frente a 22 % al azar). Era
+un artefacto: la red no podía elegir a usuarios que ya habían visitado el lugar, porque esos
+destinos están excluidos de su lista, y el azar sí los elegía. Esos usuarios no pueden convertir.
+Al restringir todas las estrategias al mismo grupo elegible, la ventaja desapareció (sección 8).
+
+![Figura 50]({{ '/assets/m3/m3_campana.png' | relative_url }})
+
+*Figura 50.* Tasa de conversión de la campaña por lugar y estrategia, con IC 95 % por *bootstrap*.
+*Fuente:* elaboración propia.
+
+## 5.10 Discusión y aprendizajes
+
+- **Qué aportó la red.** Nada medible en acierto: el NDCG@10 de la red (0,0040 ± 0,0022 en 30
+  semillas) es indistinguible del aleatorio y de las referencias. Tiene 23.104 parámetros, frente a 0
+  de la popularidad y la regla de contenido, y es menos interpretable que ambas. Además concentra
+  las recomendaciones en pocos lugares, lo que es un riesgo operativo. En este problema, la red **no
+  justifica su complejidad**. No es un caso aislado: en una revisión sistemática de métodos
+  neuronales de recomendación, la mayoría de los que se pudieron reproducir fueron superados por
+  métodos simples bien ajustados (Ferrari Dacrema et al., 2019).
+- **El techo lo pone el dato, no el modelo.** Las pruebas de hipótesis de la sección 5.3 ya
+  anticipaban el resultado antes de entrenar: si un usuario no repite gustos (H6) y la calificación
+  no depende de nada (H2–H5), ningún modelo puede superar al azar. Conviene probar si hay señal
+  antes de buscar arquitecturas.
+- **Un resultado nulo necesita un control positivo.** Sin él no se puede saber si "no aprende"
+  significa "no hay nada que aprender" o "el código está mal". El control positivo muestra las dos
+  cosas a la vez: el código funciona, y la red no es la mejor opción ni siquiera con señal.
+- **La búsqueda de hiperparámetros con validación ruidosa elige por suerte.** La mejor configuración
+  tuvo NDCG de validación 0,0079 y en prueba volvió al nivel del azar. Con 280 usuarios de
+  validación, la diferencia entre configuraciones es ruido.
+- **La unidad de comparación es el usuario, no la semilla.** Una prueba entre semillas declaró
+  "significativa" una diferencia que, por usuario, involucra solo a 9 personas de 525 y tiene un
+  intervalo que contiene el 0.
+- **Los detalles de evaluación pueden fabricar ventajas.** Dos errores de este tipo aparecieron en
+  el trabajo: los empates sin desempate aleatorio y la campaña con grupos elegibles distintos. Los
+  dos daban ventajas a un modelo sin que aprendiera nada.
+- **Cobertura y concentración importan aunque el acierto sea igual.** Con el mismo Recall, la
+  popularidad y la red concentrarían la demanda en uno a tres lugares. ItemKNN e iALS la reparten
+  como la demanda real.
+- **Con datos reales, el siguiente paso** es recoger interacciones de clientes de la empresa,
+  comprobar primero H1 y H6 con ellos y solo entonces comparar modelos. La regla por preferencias es
+  un buen punto de partida mientras tanto.
 
 # 6. Ética
 
@@ -1267,14 +1878,73 @@ de cada sistema. Para el Módulo 1: los datos son agregados por terminal y no co
 personal. El riesgo principal es dimensionar con datos incompletos y dejar pasajeros sin servicio en
 zonas con terminales que reportan mal.
 
+Para el Módulo 3:
+- **Datos personales.** El conjunto trae nombre y correo de cada usuario. Aunque son sintéticos
+  (20 nombres repetidos con correos `@example.com`), los datos procesados del repositorio los
+  eliminan. El modelo no los necesita: usa solo el id, las preferencias, el género y el tamaño del
+  grupo. Con clientes reales, el historial de viajes revela dónde está o estará una persona.
+  Debe guardarse seudonimizado, con consentimiento explícito para usarlo en recomendaciones, y el
+  cliente debe poder borrarlo.
+- **Sesgos.** El género entra como variable del perfil. En estos datos no influye (H5b), pero con
+  datos reales podría hacer que el sistema recomiende destinos distintos a hombres y mujeres con
+  las mismas preferencias. Antes de usarlo habría que medir esa diferencia o quitar la variable.
+  Los datos sintéticos además no representan a los clientes colombianos de la empresa.
+- **Riesgos del sistema.** Un recomendador que concentra la demanda (sección 5.9) llena unos
+  destinos y vacía otros, con efectos sobre la capacidad de la operación y sobre los operadores
+  aliados. Presentar como "personalizada" una recomendación que en realidad es casi aleatoria
+  también es engañoso para el cliente. Mientras no haya evidencia de señal, el canal debería
+  presentar las sugerencias como "destinos destacados" y no como "elegidos para ti".
+
 # 7. Uso de inteligencia artificial
 
 PENDIENTE: principales prompts y su impacto en el resultado.
+
+Módulo 3: el módulo se construyó con un asistente de IA (Claude) a partir de este prompt: "Tengo
+que hacer el módulo 3 para este trabajo Ayudame", con el enunciado en PDF y el repositorio del
+equipo. El asistente generó el código, las figuras y el borrador de la sección 5. El equipo debe
+revisar y poder explicar cada parte. Dos errores del código generado se detectaron y corrigieron
+durante el trabajo (sección 8).
 
 # 8. Cacería de la alucinación
 
 PENDIENTE: al menos cinco hallazgos documentados con prompt, respuesta, sospecha, evidencia,
 corrección y lección.
+
+**Hallazgo M3-1 (código: comparación con grupos distintos en la campaña).**
+1. *Prompt:* "Tengo que hacer el módulo 3 para este trabajo Ayudame" (con el enunciado en PDF).
+2. *Respuesta de la IA:* la función `campana()` de `models/modulo3/negocio.py` comparaba los 300
+   usuarios con mayor puntaje de la red contra 300 usuarios al azar tomados de **todos** los
+   usuarios de prueba.
+3. *Sospecha:* a nivel de lugar, la red convertía el 33 % frente al 22 % del azar en Leh Ladakh,
+   con intervalos que no se solapaban. Eso contradecía H6 (sin señal) y el resto de la evaluación,
+   donde la red no supera al azar.
+4. *Evidencia:* el puntaje de la red excluye los destinos que el usuario ya tiene, así que la red
+   nunca elegía a quien ya había visitado el lugar. Esos usuarios no pueden convertir, porque su
+   destino de prueba siempre es otro lugar. El azar sí los incluía. Al restringir las tres
+   estrategias a los mismos usuarios elegibles, la red y el azar convierten igual (33,3 % y 33,3 %
+   en Leh Ladakh).
+5. *Corrección:* todas las estrategias eligen dentro del mismo grupo elegible (usuarios sin
+   interacción con el lugar).
+6. *Lección:* toda comparación debe hacerse sobre el mismo conjunto de candidatos. Una ventaja
+   grande donde las pruebas de la sección 5.3 dicen que no hay señal es motivo para revisar el
+   código antes de reportarla.
+
+**Hallazgo M3-2 (código y estadística: prueba degenerada a nivel de lugar).**
+1. *Prompt:* el mismo del hallazgo M3-1.
+2. *Respuesta de la IA:* la prueba de permutación de H6 se calculaba sobre las interacciones ya
+   agregadas al nivel del ítem configurado.
+3. *Sospecha:* a nivel de lugar, H6 daba $$p = 1{,}000$$ exacto.
+4. *Evidencia:* al agregar por lugar, dos visitas de un usuario al mismo lugar se funden en una
+   sola interacción. Entonces ningún usuario tiene dos interacciones del mismo tipo (cada tipo es un
+   solo lugar), el estadístico observado vale 0 por construcción y ninguna permutación puede ser
+   menor. Calculada sobre los `DestinationID`, la prueba da $$p = 0{,}376$$.
+5. *Corrección:* H6 se calcula siempre sobre los `DestinationID` originales.
+6. *Lección:* un valor $$p$$ exactamente 0 o 1 casi siempre indica una prueba mal planteada.
+   Conviene calcular a mano el valor del estadístico en un caso pequeño.
+
+Además, el asistente guardó la mejor configuración de la búsqueda leyendo los valores desde el CSV
+de resultados. PyYAML interpreta el texto `1e-05` como cadena y no como número, y el entrenamiento
+falló con un `TypeError`. Se corrigió guardando los valores originales de cada configuración.
 
 # Referencias
 
@@ -1300,12 +1970,20 @@ Processing* (pp. 1724–1734). https://doi.org/10.3115/v1/D14-1179
 Congreso de la República de Colombia. (1983). *Ley 51 de 1983, por la cual se traslada el descanso
 remunerado de algunos días festivos*. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954
 
+Covington, P., Adams, J., & Sargin, E. (2016). Deep neural networks for YouTube recommendations. En
+*Proceedings of the 10th ACM Conference on Recommender Systems* (pp. 191–198).
+https://doi.org/10.1145/2959100.2959190
+
 Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., & Fei-Fei, L. (2009). ImageNet: A large-scale
 hierarchical image database. En *2009 IEEE Conference on Computer Vision and Pattern Recognition*
 (pp. 248–255). https://doi.org/10.1109/CVPR.2009.5206848
 
 Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business &
 Economic Statistics, 13*(3), 253–263.
+
+Ferrari Dacrema, M., Cremonesi, P., & Jannach, D. (2019). Are we really making much progress? A
+worrying analysis of recent neural recommendation approaches. En *Proceedings of the 13th ACM
+Conference on Recommender Systems* (pp. 101–109). https://doi.org/10.1145/3298689.3347058
 
 Gardner, E. S., Jr., & McKenzie, E. (1985). Forecasting trends in time series. *Management
 Science, 31*(10), 1237–1246.
@@ -1323,12 +2001,19 @@ Howard, A., Sandler, M., Chu, G., Chen, L.-C., Chen, B., Tan, M., Wang, W., Zhu,
 Vasudevan, V., Le, Q. V., & Adam, H. (2019). Searching for MobileNetV3. En *2019 IEEE/CVF
 International Conference on Computer Vision* (pp. 1314–1324). https://doi.org/10.1109/ICCV.2019.00140
 
+Hu, Y., Koren, Y., & Volinsky, C. (2008). Collaborative filtering for implicit feedback datasets. En
+*2008 Eighth IEEE International Conference on Data Mining* (pp. 263–272).
+https://doi.org/10.1109/ICDM.2008.22
+
 Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy.
 *International Journal of Forecasting, 22*(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001
 
 Ioffe, S., & Szegedy, C. (2015). Batch normalization: Accelerating deep network training by
 reducing internal covariate shift. En *Proceedings of the 32nd International Conference on Machine
 Learning* (pp. 448–456). PMLR.
+
+Järvelin, K., & Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM
+Transactions on Information Systems, 20*(4), 422–446. https://doi.org/10.1145/582415.582418
 
 Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. En *International
 Conference on Learning Representations*.
@@ -1342,8 +2027,18 @@ Loshchilov, I., & Hutter, F. (2017). SGDR: Stochastic gradient descent with warm
 Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. En *International
 Conference on Learning Representations*.
 
+van der Maaten, L., & Hinton, G. (2008). Visualizing data using t-SNE. *Journal of Machine Learning
+Research, 9*(86), 2579–2605.
+
 McCulloch, W. S., & Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity.
 *Bulletin of Mathematical Biophysics, 5*(4), 115–133. https://doi.org/10.1007/BF02478259
+
+McInnes, L., Healy, J., & Melville, J. (2018). *UMAP: Uniform manifold approximation and projection
+for dimension reduction* (arXiv:1802.03426). arXiv. https://doi.org/10.48550/arXiv.1802.03426
+
+Mehra, A. (s. f.). *Travel Recommendation Dataset (India Travel Recommender System Dataset)*
+[Conjunto de datos]. Kaggle. Recuperado el 1 de diciembre de 2026, de
+https://www.kaggle.com/datasets/amanmehra23/travel-recommendation-dataset
 
 Nair, V., & Hinton, G. E. (2010). Rectified linear units improve restricted Boltzmann machines. En
 *Proceedings of the 27th International Conference on Machine Learning* (pp. 807–814).
@@ -1351,12 +2046,28 @@ Nair, V., & Hinton, G. E. (2010). Rectified linear units improve restricted Bolt
 Prechelt, L. (1998). Early stopping — but when? En G. B. Orr & K.-R. Müller (Eds.), *Neural
 networks: Tricks of the trade* (pp. 55–69). Springer. https://doi.org/10.1007/3-540-49430-8_3
 
+Rendle, S., Freudenthaler, C., Gantner, Z., & Schmidt-Thieme, L. (2009). BPR: Bayesian personalized
+ranking from implicit feedback. En *Proceedings of the 25th Conference on Uncertainty in Artificial
+Intelligence* (pp. 452–461). AUAI Press.
+
+Rendle, S., Krichene, W., Zhang, L., & Anderson, J. (2020). Neural collaborative filtering vs. matrix
+factorization revisited. En *Proceedings of the 14th ACM Conference on Recommender Systems* (pp.
+240–248). https://doi.org/10.1145/3383313.3412488
+
+Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster
+analysis. *Journal of Computational and Applied Mathematics, 20*, 53–65.
+https://doi.org/10.1016/0377-0427(87)90125-7
+
 Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning representations by
 back-propagating errors. *Nature, 323*(6088), 533–536. https://doi.org/10.1038/323533a0
 
 Salinas, D., Flunkert, V., Gasthaus, J., & Januschowski, T. (2020). DeepAR: Probabilistic
 forecasting with autoregressive recurrent networks. *International Journal of Forecasting,
 36*(3), 1181–1191. https://doi.org/10.1016/j.ijforecast.2019.07.001
+
+Sarwar, B., Karypis, G., Konstan, J., & Riedl, J. (2001). Item-based collaborative filtering
+recommendation algorithms. En *Proceedings of the 10th International Conference on World Wide Web*
+(pp. 285–295). https://doi.org/10.1145/371920.372071
 
 Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., & Batra, D. (2017). Grad-CAM:
 Visual explanations from deep networks via gradient-based localization. En *2017 IEEE
@@ -1387,6 +2098,11 @@ American Statistical Association, 58*(301), 236–244. https://doi.org/10.1080/0
 
 Winters, P. R. (1960). Forecasting sales by exponentially weighted moving averages. *Management
 Science, 6*(3), 324–342.
+
+Yi, X., Yang, J., Hong, L., Cheng, D. Z., Heldt, L., Kumthekar, A., Zhao, Z., Wei, L., & Chi, E.
+(2019). Sampling-bias-corrected neural modeling for large corpus item recommendations. En
+*Proceedings of the 13th ACM Conference on Recommender Systems* (pp. 269–277).
+https://doi.org/10.1145/3298689.3346996
 
 Yu, K., & Moyeed, R. A. (2001). Bayesian quantile regression. *Statistics & Probability Letters,
 54*(4), 437–447.

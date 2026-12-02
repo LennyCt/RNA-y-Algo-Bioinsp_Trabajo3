@@ -17,6 +17,7 @@ DOCS = RAIZ / "docs"
 FUENTES = {
     "m1": RAIZ / "models" / "modulo1" / "outputs" / "figures",
     "m2": RAIZ / "models" / "modulo2" / "outputs" / "figures",
+    "m3": RAIZ / "models" / "modulo3" / "outputs" / "figures",
 }
 
 
@@ -36,7 +37,7 @@ def main():
         print(f"{clave}: {n} figuras copiadas a {destino.relative_to(RAIZ)}")
 
     citadas = set()
-    for post in (DOCS / "_posts").glob("*.md"):
+    for post in list((DOCS / "_posts").glob("*.md")) + list(DOCS.glob("*-reporte-tecnico.md")):
         citadas |= set(re.findall(r"/assets/(m\d/[\w\-\.]+\.png)", post.read_text(encoding="utf-8")))
     faltan = sorted(c for c in citadas if not (DOCS / "assets" / c).exists())
     if faltan:
