@@ -7,7 +7,7 @@ docs/
 ├── _config.yml                         # título, baseurl (= nombre del repositorio), MathJax
 ├── index.md                            # portada: enlaces al repositorio, la app y el video
 ├── _posts/2026-12-01-reporte-tecnico.md  # el reporte (una sola entrada)
-├── assets/m1/, assets/m2/              # copias de las figuras de cada módulo
+├── assets/m1/, assets/m2/, assets/m3/  # copias de las figuras de cada módulo
 └── actualizar_figuras.py               # copia las figuras desde models/moduloN/outputs/figures
 ```
 

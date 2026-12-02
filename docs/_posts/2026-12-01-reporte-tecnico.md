@@ -10,14 +10,16 @@ excerpt: "Reporte técnico del Trabajo 3: pronóstico de demanda y flota, conduc
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 
-**Equipo:** PENDIENTE · **Curso:** Redes neuronales y algoritmos bioinspirados, 2026-02 ·
-**Repositorio:** PENDIENTE · **Aplicación:** PENDIENTE · **Video:** PENDIENTE
+**Equipo:** Lenny Alejandro Carvajal Taborda · PENDIENTE: nombres de los demás integrantes ·
+**Curso:** Redes neuronales y algoritmos bioinspirados, 2026-02 ·
+**Repositorio:** [github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3](https://github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3) ·
+**Aplicación:** PENDIENTE: enlace de Streamlit Community Cloud (la app se levanta localmente con
+`streamlit run app/app.py`) · **Video:** PENDIENTE
 
-> Estado del documento: el Módulo 1 está redactado con los resultados de la corrida completa
-> (búsqueda de hiperparámetros y 30 semillas). El Módulo 2 está completo salvo la descripción del
-> conjunto según sus autores. El Módulo 3 está redactado con los resultados de la corrida completa
-> (`python models/modulo3/pipeline.py`). Las secciones comunes marcadas como PENDIENTE se completan
-> después.
+> Estado del documento: los tres módulos están redactados con los resultados de sus corridas
+> completas. Quedan pendientes solo datos que dependen del equipo: los nombres de los integrantes,
+> los enlaces a la aplicación publicada y a los videos, los prompts propios de los módulos 1 y 2
+> (sección 7) y sus hallazgos de la cacería (sección 8).
 > Los valores marcados **[VERIFICAR]** deben confirmarse con
 > la fuente primaria antes de entregar.
 
@@ -180,7 +182,7 @@ de las redes convolucionales y entre las capas recurrentes ($$p$$ entre 0 y 0,4,
 pérdida en el módulo 1 y el F1 macro en el módulo 2. Se guardan los pesos de la mejor época, y el
 entrenamiento se detiene si el criterio no mejora en una paciencia de 15 épocas (módulo 1) o 5
 (módulo 2). Al final se restauran los mejores pesos. Limita el número efectivo de pasos de
-optimización, y con él la capacidad de memorizar. Las curvas de aprendizaje (Figuras 8, 9, 27 y 28)
+optimización, y con él la capacidad de memorizar. Las curvas de aprendizaje (Figuras 9, 10, 28 y 29)
 marcan la época elegida.
 
 **Regularizaciones propias de cada módulo:**
@@ -214,6 +216,8 @@ de 2021. El conjunto completo tiene unos 49,2 millones de registros, así que no
 con la API SODA se ordenaron las rutas por pasajeros (agregando en el servidor) y se descargaron
 los registros crudos solo de las rutas elegidas, en bloques de fechas (`descargar_datos.py`).
 
+La Tabla 1 describe las variables del conjunto según su diccionario de datos.
+
 **Tabla 1.** Variables del conjunto y su significado según el diccionario de datos.
 
 | Variable | Significado (diccionario) | Lo que traen los datos |
@@ -232,8 +236,12 @@ los registros crudos solo de las rutas elegidas, en bloques de fechas (`descarga
 *Fuente:* elaboración propia a partir del diccionario de datos de Superintendencia de Transporte (2026).
 Las cuatro diferencias en negrita se documentan como inconsistencias entre el diccionario y los datos.
 
-Los municipios se identifican con la codificación DIVIPOLA del DANE. PENDIENTE: citar la tabla
-oficial del DANE y cargarla en `data/divipola/` para mostrar los nombres de los municipios.
+Los municipios se identifican con la codificación de la División Político-Administrativa (DIVIPOLA)
+del DANE: dos dígitos de departamento y tres de municipio (DANE, s. f.-a). Las rutas analizadas unen
+Bogotá (`11001`), Villavicencio (`50001`), Medellín (`05001`), Rionegro (`05615`), Pereira (`66001`),
+Armenia (`63001`) y La Tebaida (`63401`).
+
+La Tabla 2 resume los registros descargados y los que se usaron.
 
 **Tabla 2.** Registros descargados y usados.
 
@@ -258,10 +266,13 @@ oficial del DANE y cargarla en `data/divipola/` para mostrar los nombres de los 
   origen. En diciembre de 2025 el reporte está incompleto: cerca del 8 % del volumen de un mes
   normal. Los datos terminan a comienzos de abril de 2026.
 - **Códigos sospechosos.** La segunda ruta con más pasajeros en 2025 aparece como `76001-47570`:
-  origen en Cali y destino con un código del departamento del Magdalena (`47`). Se excluyó del
-  análisis por ser un probable error de codificación (PENDIENTE: confirmarlo con la tabla DIVIPOLA).
+  origen en Cali y destino `47570`, que en la DIVIPOLA corresponde a Puebloviejo, un municipio
+  pequeño del Magdalena (DANE, s. f.-b). Que una ruta Cali–Puebloviejo sea la segunda del país por
+  pasajeros no es creíble, así que se excluyó del análisis como probable error de codificación.
 - **Regreso ausente.** Para 2 de las 4 parejas de rutas analizadas, el municipio de destino no
   tiene registros `ORIGEN`. Probablemente allí no hay una terminal habilitada que reporte.
+
+La Tabla 3 lista las rutas analizadas.
 
 **Tabla 3.** Rutas analizadas.
 
@@ -298,7 +309,8 @@ terminal (`descargar_datos.py actividad`):
 
 Así se trataron todo 2024 (366 días) y diciembre de 2025 (32 días) en las 6 rutas. Además, entre el
 28 de abril y comienzos de mayo de 2021 hay varias rutas con caídas de 7 a 9 días que coinciden con
-el paro nacional de 2021 (PENDIENTE: citar fuente). Ahí no falla el reporte: la caída es real, pero
+el paro nacional que comenzó el 28 de abril de 2021, con bloqueos de vías en varias regiones
+(Botero, 2021). Ahí no falla el reporte: la caída es real, pero
 excepcional y no predecible con 30 días de anticipación, así que también se excluye del entrenamiento.
 
 **Datos anómalos.** Los despachos con cero pasajeros se conservan: el vehículo salió y simplemente
@@ -309,20 +321,28 @@ temporadas. Se marcan pero no se modifican.
 
 ## 3.4 Análisis descriptivo
 
+La Figura 1 muestra los pasajeros diarios de las seis rutas, con los días imputados y los atípicos.
+
 ![Figura 1]({{ '/assets/m1/m1_series_rutas.png' | relative_url }})
 
 *Figura 1.* Pasajeros por día de las seis rutas analizadas, con la media móvil de 7 días, los días
 imputados y los atípicos. *Fuente:* elaboración propia con datos de Superintendencia de Transporte (2026).
 
+La Figura 2 resume la demanda mensual y marca el periodo de recuperación posterior a la pandemia.
+
 ![Figura 2]({{ '/assets/m1/m1_mensual.png' | relative_url }})
 
 *Figura 2.* Pasajeros por mes y periodo de recuperación posterior a la pandemia. *Fuente:* elaboración propia.
+
+La Figura 3 separa la serie de Villavicencio → Bogotá en tendencia, estacionalidad semanal, estacionalidad anual y residuo.
 
 ![Figura 3]({{ '/assets/m1/m1_descomposicion_50001-11001.png' | relative_url }})
 
 *Figura 3.* Descomposición MSTL (Bandara et al., 2021) de $$\log(1+y)$$ en tendencia,
 estacionalidad semanal, estacionalidad anual y residuo para Villavicencio → Bogotá, en el tramo
 continuo más largo sin huecos (2021–2023). *Fuente:* elaboración propia.
+
+La Figura 4 compara la demanda de cada día de la semana con el promedio de cada ruta.
 
 ![Figura 4]({{ '/assets/m1/m1_dia_semana.png' | relative_url }})
 
@@ -345,6 +365,8 @@ Semana Santa, fin de año, vacaciones escolares, receso de octubre y recuperaci�
 Cada hipótesis se contrasta con una prueba de razón de verosimilitudes (modelo completo frente al
 modelo sin ese término) y se considera confirmada si $$p < 0{,}05$$ y la razón de tasas
 $$\text{IRR} = e^{\gamma_j}$$ va en la dirección esperada.
+
+La Tabla 4 resume en cuántas rutas se confirma cada hipótesis.
 
 **Tabla 4.** Hipótesis confirmadas (número de rutas de 6).
 
@@ -373,8 +395,18 @@ viajes diarios al trabajo (Medellín → Rionegro, Armenia → La Tebaida, Perei
 festivo la demanda **baja**, porque la gente no va a trabajar, y la prueba cuenta ese efecto como
 no confirmado aunque exista. Segundo, las variables se superponen: el fin de año (15 de diciembre a
 15 de enero) cae dentro de las vacaciones escolares, y los festivos casi siempre forman parte de un
-puente, así que el modelo reparte el efecto entre ellas. PENDIENTE: comentar el signo del IRR por
-ruta a partir de la Figura 5.
+puente, así que el modelo reparte el efecto entre ellas.
+
+El signo del IRR del festivo en la Figura 5 muestra el mecanismo. El efecto es significativo en 5
+de las 6 rutas, pero solo es positivo en Villavicencio → Bogotá (IRR 1,19): el lunes festivo es el
+día de regreso a la capital. En las otras cuatro es negativo:
+- Bogotá → Villavicencio (0,81): quien sale de Bogotá viaja el día previo al festivo, con IRR 1,41;
+- Medellín → Rionegro (0,80) y Armenia → La Tebaida (0,70): son rutas de viaje al trabajo;
+- Armenia → Pereira (0,92).
+
+El festivo no "aumenta la demanda": la desplaza al día anterior o al siguiente según el sentido de
+la ruta. Por eso un modelo con indicadores de festivo, día previo y puente captura mejor la
+temporada que un único indicador de "día especial".
 
 ## 3.5 Variables exógenas
 
@@ -390,6 +422,8 @@ Todas las variables exógenas son de calendario y se conocen con años de antici
 El calendario generado queda guardado en el repositorio (`outputs/datos/calendario.csv`).
 
 ## 3.6 Partición y modelos de referencia
+
+La Tabla 5 define los periodos de entrenamiento, validación y prueba.
 
 **Tabla 5.** Partición temporal.
 
@@ -476,6 +510,8 @@ importan. El espacio de búsqueda incluyó:
 - dropout, decaimiento de pesos, optimizador (AdamW, SGD) y tasa de aprendizaje;
 - pérdida (Poisson o binomial negativa).
 
+Las Figuras 6 y 7 muestran el MASE de validación de las 30 configuraciones de cada red.
+
 ![Figura 6]({{ '/assets/m1/m1_busqueda_mlp.png' | relative_url }})
 
 *Figura 6.* MASE de validación de las 30 configuraciones del MLP (en rojo, la elegida). *Fuente:* elaboración propia.
@@ -493,17 +529,29 @@ importan. El espacio de búsqueda incluyó:
 Todas las configuraciones con SGD quedaron entre 1,15 y 1,35 de MASE: con este presupuesto de
 épocas no convergen. Las arquitecturas grandes no ganaron.
 
-PENDIENTE: Figura con el diagrama de la arquitectura de cada red final (capas, dimensiones,
-activaciones y parámetros entrenables).
+La Figura 8 muestra las dos redes finales. El MLP concatena 14 días de historia escalada, el
+calendario de los 30 días futuros (18 variables por día) y un *embedding* de la ruta de dimensión 4.
+Usa una sola capa oculta de 64 neuronas con GELU y *dropout* de 0,2, y tiene 39.700 parámetros. La
+red secuencial resume 28 días de historia y calendario pasado con una GRU de 128 unidades, y luego
+sigue la misma cabeza con ReLU. Tiene 104.212 parámetros, de los que 57.216 son de la GRU. Las dos
+redes producen, para cada uno de los 30 días, una media positiva y un P90 que nunca es menor que la
+media (sección 3.6).
 
-![Figura 8]({{ '/assets/m1/m1_curvas_mlp.png' | relative_url }})
+![Figura 8]({{ '/assets/m1/m1_arquitectura_mlp.png' | relative_url }})
+![Figura 8]({{ '/assets/m1/m1_arquitectura_seq.png' | relative_url }})
 
-*Figura 8.* Curvas de aprendizaje del MLP final. La línea punteada marca la época que se conservó
+*Figura 8.* Arquitectura de las redes finales del módulo 1: MLP global (arriba) y red secuencial
+con GRU (abajo). Se indican las dimensiones de cada capa, las activaciones y los parámetros
+entrenables (`models/modulo1/arquitectura.py`). *Fuente:* elaboración propia.
+
+![Figura 9]({{ '/assets/m1/m1_curvas_mlp.png' | relative_url }})
+
+*Figura 9.* Curvas de aprendizaje del MLP final. La línea punteada marca la época que se conservó
 por parada temprana. *Fuente:* elaboración propia.
 
-![Figura 9]({{ '/assets/m1/m1_curvas_seq.png' | relative_url }})
+![Figura 10]({{ '/assets/m1/m1_curvas_seq.png' | relative_url }})
 
-*Figura 9.* Curvas de aprendizaje de la red secuencial final. *Fuente:* elaboración propia.
+*Figura 10.* Curvas de aprendizaje de la red secuencial final. *Fuente:* elaboración propia.
 
 ## 3.8 Evaluación
 
@@ -519,6 +567,8 @@ El denominador del MASE es el error del ingenuo estacional dentro del periodo de
 (Hyndman y Koehler, 2006). La **cobertura** es $$\frac{1}{n}\sum \mathbb{1}[y \le \hat q_{0,9}]$$,
 idealmente 0,9, y la **pérdida cuantílica** es la media de $$\rho_{0,9}(y, \hat q_{0,9})$$.
 Los valores agregados son el promedio de las rutas.
+
+La Tabla 6 compara los modelos en prueba.
 
 **Tabla 6.** Comparación en prueba. Para las redes: media ± desviación estándar en 30 semillas
 (Tabla 7); las referencias son deterministas.
@@ -543,10 +593,14 @@ El tiempo total suma la búsqueda y el entrenamiento final en GPU.
 
 *Fuente:* elaboración propia.
 
-![Figura 10]({{ '/assets/m1/m1_semillas.png' | relative_url }})
+La Figura 11 compara la variabilidad de las redes en 30 semillas con las referencias deterministas.
 
-*Figura 10.* MASE de prueba de las redes en 30 semillas (cajas) frente a las referencias
+![Figura 11]({{ '/assets/m1/m1_semillas.png' | relative_url }})
+
+*Figura 11.* MASE de prueba de las redes en 30 semillas (cajas) frente a las referencias
 deterministas (líneas). *Fuente:* elaboración propia.
+
+La Tabla 8 separa el error por tramo de horizonte.
 
 **Tabla 8.** MASE de prueba por tramo de horizonte.
 
@@ -560,13 +614,17 @@ deterministas (líneas). *Fuente:* elaboración propia.
 
 *Fuente:* elaboración propia.
 
-![Figura 11]({{ '/assets/m1/m1_error_horizonte.png' | relative_url }})
+La Figura 12 muestra cómo cambia el error con el día de horizonte.
 
-*Figura 11.* MASE de prueba por día de horizonte, para cada modelo. *Fuente:* elaboración propia.
+![Figura 12]({{ '/assets/m1/m1_error_horizonte.png' | relative_url }})
 
-![Figura 12]({{ '/assets/m1/m1_pronostico_rutas.png' | relative_url }})
+*Figura 12.* MASE de prueba por día de horizonte, para cada modelo. *Fuente:* elaboración propia.
 
-*Figura 12.* Pronóstico de la mejor red y de la mejor referencia frente a la demanda real, con la
+La Figura 13 ilustra un pronóstico de 30 días frente a la demanda real.
+
+![Figura 13]({{ '/assets/m1/m1_pronostico_rutas.png' | relative_url }})
+
+*Figura 13.* Pronóstico de la mejor red y de la mejor referencia frente a la demanda real, con la
 banda hasta el P90, desde el origen del 31 de diciembre de 2025 (regreso de fin de año sombreado).
 *Fuente:* elaboración propia.
 
@@ -577,7 +635,6 @@ banda hasta el P90, desde el origen del 31 de diciembre de 2025 (regreso de fin 
   en 29.
 - **En validación ganó la regresión lineal** (0,941 frente a 0,965 y 0,970). La ventaja de las
   redes tiene el mismo tamaño que la diferencia entre periodos, así que no es robusta.
-  PENDIENTE (opcional): prueba de Diebold y Mariano (1995) por origen.
 - **El horizonte casi no degrada el error** en los modelos con calendario. La señal principal es el
   calendario, conocido de antemano, y no los rezagos. Holt-Winters, que no usa calendario, sí
   empeora en los días 15 a 30.
@@ -613,14 +670,18 @@ vehículos-día**, con un máximo de **93 vehículos** en un día. Si la demanda
 mayor, los vehículos-día pasan a 2.176 (−9,7 %) o 2.651 (+10,0 %). El parámetro más influyente es
 la **ocupación objetivo**.
 
-![Figura 13]({{ '/assets/m1/m1_flota_30_dias.png' | relative_url }})
+La Figura 14 muestra los vehículos y los conductores en servicio que exige cada día del plan.
 
-*Figura 13.* Vehículos y conductores en servicio requeridos por día durante los 30 días
+![Figura 14]({{ '/assets/m1/m1_flota_30_dias.png' | relative_url }})
+
+*Figura 14.* Vehículos y conductores en servicio requeridos por día durante los 30 días
 pronosticados, por par de rutas. *Fuente:* elaboración propia.
 
-![Figura 14]({{ '/assets/m1/m1_sensibilidad.png' | relative_url }})
+La Figura 15 resume la sensibilidad de la flota a cada parámetro operativo.
 
-*Figura 14.* Cambio en los vehículos-día al variar cada parámetro operativo ±10 %, y efecto de una
+![Figura 15]({{ '/assets/m1/m1_sensibilidad.png' | relative_url }})
+
+*Figura 15.* Cambio en los vehículos-día al variar cada parámetro operativo ±10 %, y efecto de una
 demanda real 10 % menor o mayor. *Fuente:* elaboración propia.
 
 **2. Conductores.** Las horas de conducción por vehículo en un día son $$v \cdot 2\, t_{\text{viaje}}$$.
@@ -634,11 +695,22 @@ $$
 
 Con jornada diaria $$J_{\text{día}}$$ = 10 h, jornada semanal $$J_{\text{semana}}$$ = 42 h, 6
 días de trabajo y 5 % de ausentismo, la plantilla es de **305 conductores**.
-PENDIENTE **[VERIFICAR]**: citar desde la fuente oficial la normativa vigente sobre la jornada de
-los conductores de transporte intermunicipal y la Ley 2101 de 2021 sobre la jornada semanal máxima.
+Los dos límites salen de la norma:
+- **Jornada diaria (10 h).** El artículo 56 del Decreto 1393 de 1970 prohíbe a las empresas de
+  transporte fijar a los conductores jornadas diarias de más de 10 horas, por razones de seguridad
+  pública. La Corte Suprema de Justicia (2004) lo aplicó a un conductor de buses y lo trató como la
+  jornada ordinaria del sector.
+- **Jornada semanal (42 h).** La Ley 2101 de 2021 redujo de forma gradual la jornada máxima del
+  Código Sustantivo del Trabajo de 48 a 42 horas semanales. El último escalón empezó a regir el 15
+  de julio de 2026 (Bloomberg Línea, 2026).
+
+Antes de usar la plantilla, el área jurídica de la empresa debe confirmar qué reglas aplican a sus
+contratos y si hay convenciones colectivas más estrictas.
 
 **3. Valor del pronóstico.** Se dimensionó cada plan de 30 días del periodo de prueba con la media
 o con el P90, y se comparó con la demanda real.
+
+La Tabla 9 traduce cada plan a pasajeros sin atender y vehículos sobrantes.
 
 **Tabla 9.** Pasajeros sin atender y vehículos-día sobrantes por plan de 30 días (promedio de los
 orígenes de prueba).
@@ -653,15 +725,15 @@ orígenes de prueba).
 *Fuente:* elaboración propia. Costo = 1 × pasajero sin atender + 10 × vehículo-día sobrante
 (costos relativos de `config.yaml`).
 
-![Figura 15]({{ '/assets/m1/m1_valor_pronostico.png' | relative_url }})
+![Figura 16]({{ '/assets/m1/m1_valor_pronostico.png' | relative_url }})
 
-*Figura 15.* Costo de cada opción según la razón entre el costo de un pasajero sin atender y el de
+*Figura 16.* Costo de cada opción según la razón entre el costo de un pasajero sin atender y el de
 un vehículo-día sobrante. *Fuente:* elaboración propia.
 
 - **Media o P90.** Dimensionar con el P90 reduce los pasajeros sin atender de 2,7–3,3 % a 0,8–1,3 %,
   a cambio de unos 400 vehículos-día sobrantes más por plan. Con costos asimétricos, el cuantil
   óptimo es $$c_{\text{falta}}/(c_{\text{falta}} + c_{\text{sobra}})$$ (problema del vendedor de
-  periódicos). La Figura 15 muestra en qué razón de costos conviene cada opción.
+  periódicos). La Figura 16 muestra en qué razón de costos conviene cada opción.
 - **¿Justifica la red su complejidad en términos operativos?** Con los costos del config, no. La
   regresión lineal con P90 es la opción más barata. Su banda es un poco más ancha (cobertura de
   0,92 frente a 0,90), así que deja menos pasajeros sin atender, y esa diferencia pesa más que el
@@ -675,7 +747,8 @@ Los días de temporada alta son unos 78 al año (~21 %). Un vehículo comprado s
 quedaría ocioso la mayor parte del año. La recomendación es flota propia dimensionada para la
 demanda base (P90 de una semana normal) y arriendo o convenios con otras empresas para el
 excedente de la temporada, salvo que el costo anual de arrendar supere el costo de capital de un
-vehículo propio. PENDIENTE: contrastar con costos reales de arriendo y de vehículo propio.
+vehículo propio. Los costos reales de arriendo y de capital no están en los datos. Con ellos, la
+comparación se hace cambiando `operacion.costos` en `config.yaml`, sin tocar el código.
 
 ## 3.10 Limitaciones
 
@@ -692,7 +765,7 @@ vehículo propio. PENDIENTE: contrastar con costos reales de arriendo y de vehí
 
 ## 3.11 Discusión y aprendizajes
 
-PENDIENTE de redacción final. Puntos a desarrollar:
+¿Qué aportó la red neuronal frente a la referencia? Los aprendizajes del módulo son:
 
 - **Calendario contra rezagos.** El calendario explica la mayor parte de la señal. Por eso un modelo
   lineal con buenas variables de calendario queda cerca de las redes.
@@ -707,8 +780,7 @@ PENDIENTE de redacción final. Puntos a desarrollar:
 
 # 4. Módulo 2: clasificación de conducción distractiva
 
-> Estado de esta sección: todos los resultados son de las corridas reales. PENDIENTE: la
-> construcción del conjunto según el artículo de los autores y la referencia completa.
+> Estado de esta sección: todos los resultados son de las corridas reales.
 
 ## 4.1 Caso de uso
 
@@ -731,14 +803,33 @@ conductores dejen de prestarle atención. Por eso el umbral se elige con costos 
 ## 4.2 Datos
 
 Se usó el *Multi-Class Driver Behavior Image Dataset* (Afridi et al., 2024), publicado en Mendeley
-Data y descrito en *Data in Brief* (PENDIENTE: completar la referencia del artículo). Contiene
+Data y descrito por sus autores en *Data in Brief* (Afridi et al., 2025). Contiene
 imágenes de conductores de carros particulares y buses públicos tomadas con celulares en Dhaka
 (Bangladés), en cinco clases: conducción segura (`safe_driving`), giro (`turning`), escribir en el
 teléfono (`texting_phone`), hablar por teléfono (`talking_phone`) y otros comportamientos riesgosos
 (`other_activities`: beber, voltear hacia atrás, somnolencia).
 
-PENDIENTE: a partir del artículo de los autores, explicar cómo se construyó el conjunto, incluido
-el aumento de datos aplicado antes de la publicación.
+**Cómo se construyó, según los autores** (Afridi et al., 2025):
+- **Captura.** Las fotos se tomaron en octubre de 2024 en la zona de Savar (Dhaka) con dos
+  celulares personales, un iPhone 11 y un Moto Edge 50 Fusion. Se capturaron en carros
+  particulares y buses públicos, de día, con poca luz y de noche.
+- **Conductores.** El artículo reporta 178 conductores de 20 a 50 años, observados entre 1 y 2 horas
+  diarias durante 30 días, con consentimiento informado.
+- **Etiquetado.** Cada imagen se etiquetó a mano en una de las cinco clases.
+
+El artículo tiene inconsistencias que afectan el modelado:
+- **Resolución.** Declara imágenes de 400 × 600 píxeles, pero 6.629 de los archivos son de 640 × 480
+  (sección 4.3).
+- **Aumento de datos.** Describe un aumento en línea durante el entrenamiento (rotación de hasta 15°,
+  volteo horizontal, brillo y recorte aleatorio) y un preprocesamiento (filtro de mediana,
+  ecualización de histograma, 224 × 224). También dice que las imágenes aumentadas se guardaron en
+  las mismas carpetas de clase, sin aclarar si esas copias están en el conjunto publicado.
+- **Identidad del conductor.** El conjunto no trae el id del conductor ni de la sesión, aunque el
+  artículo habla de 178 personas.
+
+Por esa ambigüedad sobre el aumento y la identidad, la partición agrupa por sesión y elimina los
+casi duplicados (sección 4.4). Así se evita que una copia aumentada de una imagen de prueba quede en
+entrenamiento.
 
 De los 7.286 archivos, **10 están dañados desde la fuente**: 6 de `other_activities` y 4 de
 `turning`. Tienen entre 40 y 51 KB, pero su contenido empieza con ceros y no se pueden decodificar
@@ -768,13 +859,15 @@ como imagen. Se excluyen y se listan en `outputs/imagenes_invalidas.csv`. Quedan
 *Fuente:* elaboración propia (`inventario_resumen.json`). 200 imágenes vienen en RGBA y se
 convierten a RGB.
 
-![Figura 16]({{ '/assets/m2/m2_imgs_por_clase.png' | relative_url }})
+La Figura 17 muestra cuántas imágenes tiene cada clase y la Figura 18, un ejemplo de cada una.
 
-*Figura 16.* Número de imágenes por clase. *Fuente:* elaboración propia con datos de Afridi et al. (2024).
+![Figura 17]({{ '/assets/m2/m2_imgs_por_clase.png' | relative_url }})
 
-![Figura 17]({{ '/assets/m2/m2_ejemplos_por_clase.png' | relative_url }})
+*Figura 17.* Número de imágenes por clase. *Fuente:* elaboración propia con datos de Afridi et al. (2024).
 
-*Figura 17.* Ejemplos representativos de cada clase. *Fuente:* Afridi et al. (2024).
+![Figura 18]({{ '/assets/m2/m2_ejemplos_por_clase.png' | relative_url }})
+
+*Figura 18.* Ejemplos representativos de cada clase. *Fuente:* Afridi et al. (2024).
 
 ## 4.3 Análisis descriptivo
 
@@ -783,12 +876,12 @@ convierten a RGB.
 No se usaron pesos por clase. El F1 macro, que pesa igual a todas las clases, es la métrica principal.
 
 **Iluminación.** El brillo medio es parecido en todas las clases: de 0,360 (`texting_phone`) a
-0,388 (`other_activities`), en una escala de 0 a 1 (Figura 18). La iluminación varía entre
+0,388 (`other_activities`), en una escala de 0 a 1 (Figura 19). La iluminación varía entre
 imágenes, pero no distingue las clases, así que el modelo no puede usarla como atajo.
 
-![Figura 18]({{ '/assets/m2/m2_brillo_por_clase.png' | relative_url }})
+![Figura 19]({{ '/assets/m2/m2_brillo_por_clase.png' | relative_url }})
 
-*Figura 18.* Distribución del brillo medio de las imágenes por clase. *Fuente:* elaboración propia.
+*Figura 19.* Distribución del brillo medio de las imágenes por clase. *Fuente:* elaboración propia.
 
 **Ángulo, fuente y tipo de vehículo.** El 91 % de las imágenes son cuadros de 640 × 480 de sesiones
 de grabación; el 9 % restante son fotos de celular y PNG con otras resoluciones y encuadres
@@ -801,11 +894,11 @@ de grabación; el 9 % restante son fotos de celular y PNG con otras resoluciones
   en dos clases. Es ruido de etiquetado: ningún modelo puede acertar las dos
   (`splits/duplicados_etiquetas_distintas.csv`).
 - Los cuadros consecutivos de una sesión muestran al mismo conductor, el mismo vehículo y el mismo
-  fondo, a menudo en varias clases (Figura 19).
+  fondo, a menudo en varias clases (Figura 20).
 
-![Figura 19]({{ '/assets/m2/m2_ejemplos_duplicados.png' | relative_url }})
+![Figura 20]({{ '/assets/m2/m2_ejemplos_duplicados.png' | relative_url }})
 
-*Figura 19.* Pares de imágenes duplicadas o casi idénticas detectadas. *Fuente:* elaboración propia.
+*Figura 20.* Pares de imágenes duplicadas o casi idénticas detectadas. *Fuente:* elaboración propia.
 
 **Hipótesis sobre las clases difíciles de separar:**
 1. **`talking_phone` frente a `texting_phone`.** En las dos hay un teléfono en la mano; cambia la
@@ -838,7 +931,7 @@ inflada. La partición se hizo por **grupos**, en tres pasos (`particion.py`):
    intento 6, con un desbalance de 0,110).
 
 **Verificación.** Para cada imagen de validación (1.150) y de prueba (1.105) se buscó su vecino
-más cercano en entrenamiento (`splits/verificacion.json`, Figura 21). La menor distancia de Hamming
+más cercano en entrenamiento (`splits/verificacion.json`, Figura 22). La menor distancia de Hamming
 fue 4 en ambas particiones, y el umbral de duplicado es 2. La mayor similitud coseno fue 0,983, y
 el umbral es 0,985. Ninguna imagen de validación o prueba tiene un duplicado estricto en
 entrenamiento.
@@ -864,18 +957,22 @@ Con una partición aleatoria, todas las imágenes de prueba tienen su sesión en
 casi dos de cada tres tienen un duplicado estricto allí. El F1 macro sube **0,069** (de 0,886 a
 0,956): ese aumento no es capacidad de generalizar, es memoria de la sesión.
 
-![Figura 20]({{ '/assets/m2/m2_distribucion_particiones.png' | relative_url }})
+La Figura 21 muestra cómo quedan repartidas las clases en cada partición.
 
-*Figura 20.* Distribución de imágenes por clase y por partición. *Fuente:* elaboración propia.
+![Figura 21]({{ '/assets/m2/m2_distribucion_particiones.png' | relative_url }})
 
-![Figura 21]({{ '/assets/m2/m2_verificacion_fuga.png' | relative_url }})
+*Figura 21.* Distribución de imágenes por clase y por partición. *Fuente:* elaboración propia.
 
-*Figura 21.* Distancia de cada imagen de validación y prueba a su vecino más cercano en
+![Figura 22]({{ '/assets/m2/m2_verificacion_fuga.png' | relative_url }})
+
+*Figura 22.* Distancia de cada imagen de validación y prueba a su vecino más cercano en
 entrenamiento, frente a los umbrales de duplicado. *Fuente:* elaboración propia.
 
-![Figura 22]({{ '/assets/m2/m2_ejemplos_grupos.png' | relative_url }})
+La Figura 23 muestra ejemplos de los grupos por sesión: cada fila debe ser una misma sesión.
 
-*Figura 22.* Ejemplos de grupos por sesión (cada fila es un grupo). *Fuente:* elaboración propia.
+![Figura 23]({{ '/assets/m2/m2_ejemplos_grupos.png' | relative_url }})
+
+*Figura 23.* Ejemplos de grupos por sesión (cada fila es un grupo). *Fuente:* elaboración propia.
 
 ## 4.5 Modelo de referencia
 
@@ -913,13 +1010,15 @@ como experimento documentado.
 **Búsqueda de hiperparámetros.** Búsqueda aleatoria (Bergstra y Bengio, 2012) de 20
 configuraciones por familia, de 12 épocas cada una, eligiendo por el F1 macro de validación.
 
-![Figura 23]({{ '/assets/m2/m2_busqueda_scratch.png' | relative_url }})
+Las Figuras 24 y 25 muestran el F1 macro de validación de las configuraciones de cada familia.
 
-*Figura 23.* F1 macro de validación de las 20 configuraciones de la red desde cero. *Fuente:* elaboración propia.
+![Figura 24]({{ '/assets/m2/m2_busqueda_scratch.png' | relative_url }})
 
-![Figura 24]({{ '/assets/m2/m2_busqueda_finetune.png' | relative_url }})
+*Figura 24.* F1 macro de validación de las 20 configuraciones de la red desde cero. *Fuente:* elaboración propia.
 
-*Figura 24.* F1 macro de validación de las 20 configuraciones del ajuste fino. *Fuente:* elaboración propia.
+![Figura 25]({{ '/assets/m2/m2_busqueda_finetune.png' | relative_url }})
+
+*Figura 25.* F1 macro de validación de las 20 configuraciones del ajuste fino. *Fuente:* elaboración propia.
 
 **Configuraciones elegidas:**
 - **Red desde cero** (F1 de validación 0,798; 4.689.861 parámetros; búsqueda de 4.169 s): canales
@@ -932,23 +1031,25 @@ configuraciones por familia, de 12 épocas cada una, eligiendo por el F1 macro d
 Ganó ResNet-18, la red base más simple de las tres. El suavizado de etiquetas ayudó a la red desde
 cero, lo que es coherente con el ruido de etiquetado de la sección 4.3.
 
-![Figura 25]({{ '/assets/m2/m2_arquitectura_scratch.png' | relative_url }})
+Las Figuras 26 y 27 detallan las arquitecturas finales, con sus dimensiones, activaciones y parámetros.
 
-*Figura 25.* Arquitectura de la red desde cero: capas, dimensiones, activaciones y parámetros
+![Figura 26]({{ '/assets/m2/m2_arquitectura_scratch.png' | relative_url }})
+
+*Figura 26.* Arquitectura de la red desde cero: capas, dimensiones, activaciones y parámetros
 entrenables. *Fuente:* elaboración propia.
 
-![Figura 26]({{ '/assets/m2/m2_arquitectura_finetune_resnet18.png' | relative_url }})
+![Figura 27]({{ '/assets/m2/m2_arquitectura_finetune_resnet18.png' | relative_url }})
 
-*Figura 26.* Arquitectura de la red con ajuste fino (ResNet-18 y cabeza nueva). *Fuente:* elaboración propia.
+*Figura 27.* Arquitectura de la red con ajuste fino (ResNet-18 y cabeza nueva). *Fuente:* elaboración propia.
 
-![Figura 27]({{ '/assets/m2/m2_scratch_curvas.png' | relative_url }})
+![Figura 28]({{ '/assets/m2/m2_scratch_curvas.png' | relative_url }})
 
-*Figura 27.* Curvas de aprendizaje de la red desde cero, con la época de parada temprana.
+*Figura 28.* Curvas de aprendizaje de la red desde cero, con la época de parada temprana.
 *Fuente:* elaboración propia.
 
-![Figura 28]({{ '/assets/m2/m2_finetune_curvas.png' | relative_url }})
+![Figura 29]({{ '/assets/m2/m2_finetune_curvas.png' | relative_url }})
 
-*Figura 28.* Curvas de aprendizaje de la red con ajuste fino. *Fuente:* elaboración propia.
+*Figura 29.* Curvas de aprendizaje de la red con ajuste fino. *Fuente:* elaboración propia.
 
 ## 4.7 Fundamentación matemática del módulo
 
@@ -1028,6 +1129,8 @@ puntuación de la clase.
 
 ## 4.8 Evaluación
 
+La Tabla 13 compara los modelos en prueba.
+
 **Tabla 13.** Comparación en prueba (1.105 imágenes). Para las redes: media ± desviación estándar
 en 30 semillas; la referencia es determinista.
 
@@ -1041,6 +1144,8 @@ en 30 semillas; la referencia es determinista.
 `search/*/resumen.json`). El tiempo total suma la búsqueda y las 30 semillas en GPU. \*Solo el
 ajuste de la regresión, con las características ya extraídas.
 
+La Tabla 14 resume la variabilidad de las redes en 30 semillas.
+
 **Tabla 14.** Variabilidad en 30 semillas (prueba).
 
 | Red | F1 macro: media | Desviación | Mínimo | Máximo | Exactitud: media | Mejor época (media) | Segundos por corrida |
@@ -1050,13 +1155,13 @@ ajuste de la regresión, con las características ya extraídas.
 
 *Fuente:* elaboración propia (`runs/seeds_*/resumen.json`).
 
-![Figura 29]({{ '/assets/m2/m2_comparacion_semillas.png' | relative_url }})
+![Figura 30]({{ '/assets/m2/m2_comparacion_semillas.png' | relative_url }})
 
-*Figura 29.* F1 macro de prueba de las redes en 30 semillas (cajas) frente a la regresión
+*Figura 30.* F1 macro de prueba de las redes en 30 semillas (cajas) frente a la regresión
 logística determinista (línea). *Fuente:* elaboración propia (`comparar.py`).
 
 **Lectura de los resultados.**
-- **El ajuste fino domina** (Figura 29). Su F1 macro (0,884) supera en **0,21** a la regresión logística sobre
+- **El ajuste fino domina** (Figura 30). Su F1 macro (0,884) supera en **0,21** a la regresión logística sobre
   características congeladas y en **0,18** a la red desde cero. Incluso su peor semilla (0,847)
   supera a la mejor semilla de la red desde cero (0,779).
 - **Por qué no basta con congelar la red.** Las características genéricas de ImageNet, sin
@@ -1093,7 +1198,7 @@ logística determinista (línea). *Fuente:* elaboración propia (`comparar.py`).
 3. **Confusión entre `safe_driving` y `turning`: menor de lo esperado.** Hay 12 y 11 errores en cada
    sentido. La confusión principal de `safe_driving` es con `other_activities` (35).
 
-Con el ajuste fino (Tabla 15 y Figura 30), las tres hipótesis se mantienen en el mismo orden, con
+Con el ajuste fino (Tabla 15 y Figura 31), las tres hipótesis se mantienen en el mismo orden, con
 errores mucho menores:
 - **`other_activities` sigue siendo la clase más difícil** (F1 de 0,773 frente a más de 0,90 en
   las demás). Es una clase heterogénea, y sus errores van sobre todo hacia otras clases.
@@ -1103,26 +1208,28 @@ errores mucho menores:
   sensibilidad alta (0,935). Algunas conductas se clasifican como conducción segura. Para el
   negocio es el error más costoso, porque son distracciones que no generan alerta.
 
-La matriz de confusión (Figura 30) confirma de dónde vienen esos falsos `safe_driving`: de
+La matriz de confusión (Figura 31) confirma de dónde vienen esos falsos `safe_driving`: de
 `other_activities` y de `talking_phone`. Son justo las dos clases con menor sensibilidad, así que
 ese patrón explica buena parte de las distracciones que no generarían alerta.
 
-![Figura 30]({{ '/assets/m2/m2_finetune_matriz_confusion.png' | relative_url }})
+![Figura 31]({{ '/assets/m2/m2_finetune_matriz_confusion.png' | relative_url }})
 
-*Figura 30.* Matriz de confusión del mejor modelo (ajuste fino) en el conjunto de prueba.
+*Figura 31.* Matriz de confusión del mejor modelo (ajuste fino) en el conjunto de prueba.
 *Fuente:* elaboración propia.
 
-![Figura 31]({{ '/assets/m2/m2_finetune_aciertos.png' | relative_url }})
+La Figura 32 muestra aciertos del modelo final con su probabilidad.
 
-*Figura 31.* Diez imágenes de prueba bien clasificadas, con su clase real y la probabilidad
+![Figura 32]({{ '/assets/m2/m2_finetune_aciertos.png' | relative_url }})
+
+*Figura 32.* Diez imágenes de prueba bien clasificadas, con su clase real y la probabilidad
 asignada. *Fuente:* elaboración propia con imágenes de Afridi et al. (2024).
 
-![Figura 32]({{ '/assets/m2/m2_finetune_errores.png' | relative_url }})
+![Figura 33]({{ '/assets/m2/m2_finetune_errores.png' | relative_url }})
 
-*Figura 32.* Diez imágenes de prueba mal clasificadas. *Fuente:* elaboración propia con imágenes de
+*Figura 33.* Diez imágenes de prueba mal clasificadas. *Fuente:* elaboración propia con imágenes de
 Afridi et al. (2024).
 
-Muchos errores de la Figura 32 son imágenes tomadas desde un ángulo en el que no se ven las manos
+Muchos errores de la Figura 33 son imágenes tomadas desde un ángulo en el que no se ven las manos
 ni el teléfono: el brazo, el volante o el propio cuerpo del conductor los tapan. Sin esa evidencia
 visual, una llamada o una actividad se parece a conducir normalmente, y el modelo elige
 `safe_driving`. Coincide con las confusiones de la matriz: `talking_phone` y `other_activities`
@@ -1130,9 +1237,9 @@ hacia `safe_driving`. Es un límite de la información en la imagen, más que de
 cámara o una cámara ubicada para ver siempre las manos reduciría este error. Una parte menor puede
 deberse al ruido de etiquetado (68 duplicados con etiquetas distintas, sección 4.3).
 
-![Figura 33]({{ '/assets/m2/m2_finetune_por_fuente.png' | relative_url }})
+![Figura 34]({{ '/assets/m2/m2_finetune_por_fuente.png' | relative_url }})
 
-*Figura 33.* F1 macro por fuente de imagen (cuadros de 640 × 480, PNG con fecha, fotos de
+*Figura 34.* F1 macro por fuente de imagen (cuadros de 640 × 480, PNG con fecha, fotos de
 celular). *Fuente:* elaboración propia.
 
 ## 4.9 Interpretabilidad
@@ -1141,9 +1248,11 @@ Se usó Grad-CAM (Selvaraju et al., 2017) sobre la última capa convolucional de
 aciertos y en errores. La pregunta es si el modelo mira al conductor y al teléfono o al fondo del
 vehículo.
 
-![Figura 34]({{ '/assets/m2/m2_finetune_gradcam.png' | relative_url }})
+La Figura 35 muestra los mapas Grad-CAM sobre aciertos y errores.
 
-*Figura 34.* Mapas Grad-CAM sobre aciertos y errores del mejor modelo. *Fuente:* elaboración propia.
+![Figura 35]({{ '/assets/m2/m2_finetune_gradcam.png' | relative_url }})
+
+*Figura 35.* Mapas Grad-CAM sobre aciertos y errores del mejor modelo. *Fuente:* elaboración propia.
 
 Los mapas se concentran principalmente en **la cara y las manos del conductor**: las regiones que
 distinguen las conductas (teléfono en la oreja o frente al pecho, manos fuera del volante,
@@ -1173,6 +1282,8 @@ dispara si supera el umbral $$u$$. Para traducir los errores a una operación re
   dejar pasar una distracción se considera 20 veces peor que una falsa alarma.
 - **Elección:** el umbral se elige en **validación**, minimizando el costo esperado, y se reporta en prueba.
 
+La Tabla 16 muestra el efecto del umbral sobre las falsas alarmas y las distracciones no detectadas.
+
 **Tabla 16.** Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes, según el umbral
 (ajuste fino, prueba, prevalencia de distracción del 5 %).
 
@@ -1193,15 +1304,15 @@ Con el umbral elegido en validación (0,8), por cada 1.000 cuadros hay unas **25
 umbral de menor costo es 0,55: con él se detecta el 94 %, a cambio de 61 falsas alarmas.
 
 Validación y prueba no coinciden porque son sesiones distintas y el umbral es sensible a eso
-(Figura 35). En la práctica, el umbral debe recalibrarse con los datos del piloto en Colombia antes
+(Figura 36). En la práctica, el umbral debe recalibrarse con los datos del piloto en Colombia antes
 de activar las alertas. En una flota real, 25 falsas alarmas por cada 1.000 cuadros también serían
 demasiadas si se analizan varios cuadros por segundo. Por eso conviene disparar la alerta solo
 cuando la conducta se mantiene durante varios cuadros seguidos; el modelo actual no hace ese
 suavizado temporal.
 
-![Figura 35]({{ '/assets/m2/m2_finetune_alertas.png' | relative_url }})
+![Figura 36]({{ '/assets/m2/m2_finetune_alertas.png' | relative_url }})
 
-*Figura 35.* Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes en función del
+*Figura 36.* Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes en función del
 umbral de alerta. *Fuente:* elaboración propia.
 
 **2. Generalización a una flota colombiana.** Hipótesis sobre cómo cambiaría el desempeño:
@@ -1210,7 +1321,7 @@ umbral de alerta. *Fuente:* elaboración propia.
   desempeño debería caer si no se reentrena.
 - **Cámara y encuadre.** Los datos son sobre todo cuadros de 640 × 480 de un mismo tipo de
   grabación. Una cámara fija de cabina da otro ángulo y otra distancia, y de noche imágenes
-  infrarrojas en escala de grises. El F1 por fuente (Figura 33) da una primera idea de cuánto cae
+  infrarrojas en escala de grises. El F1 por fuente (Figura 34) da una primera idea de cuánto cae
   el modelo con otro tipo de imagen.
 - **Vehículos y conductores distintos:** otros modelos de bus y buseta, otra vestimenta y otro tipo
   de teléfonos.
@@ -1324,14 +1435,14 @@ además que las interacciones son esencialmente aleatorias.
 
 ## 5.3 Análisis descriptivo
 
-**Distribución de las interacciones.** La cola larga es moderada (Figura 36): el 10 % de destinos
+**Distribución de las interacciones.** La cola larga es moderada (Figura 37): el 10 % de destinos
 más visitado concentra el 23,6 % de las interacciones, y el índice de Gini de interacciones por
 destino es 0,38. El 62 % de los usuarios con interacciones tiene solo 1 o 2. Ningún destino tiene
 más de 7 interacciones, ni ningún usuario más de 7. Hay 141 usuarios y 134 destinos sin ninguna.
 
-![Figura 36]({{ '/assets/m3/m3_cola_larga.png' | relative_url }})
+![Figura 37]({{ '/assets/m3/m3_cola_larga.png' | relative_url }})
 
-*Figura 36.* Interacciones por usuario y por destino, y cola larga de los destinos ordenados por
+*Figura 37.* Interacciones por usuario y por destino, y cola larga de los destinos ordenados por
 número de interacciones, con su curva de Lorenz. *Fuente:* elaboración propia con datos de Mehra
 (s. f.).
 
@@ -1352,23 +1463,23 @@ probaron con pruebas estadísticas (Tabla 18; `descriptivo.py`).
 
 *Fuente:* elaboración propia.
 
-Solo se confirma H1, y con un efecto muy pequeño (Figura 37). Además, la asociación no sigue del
+Solo se confirma H1, y con un efecto muy pequeño (Figura 38). Además, la asociación no sigue del
 todo a la preferencia: el grupo "City, Historical" no visita más ciudades ni sitios históricos. El
 exceso viene de "Beaches, Historical" hacia Historical y de "Nature, Adventure" hacia Nature.
 H6 es la base del filtrado colaborativo: si un usuario no repite gustos, su historial no predice su
 próxima elección. Su rechazo anticipa que ningún modelo colaborativo superará al azar. La
-calificación tampoco tiene estructura (Figura 38): se reparte casi uniforme de 1 a 5 en todos los
+calificación tampoco tiene estructura (Figura 39): se reparte casi uniforme de 1 a 5 en todos los
 tipos.
 
-![Figura 37]({{ '/assets/m3/m3_preferencias_vs_tipo.png' | relative_url }})
+![Figura 38]({{ '/assets/m3/m3_preferencias_vs_tipo.png' | relative_url }})
 
-*Figura 37.* Interacciones según la preferencia declarada y el tipo de destino (el color es el
+*Figura 38.* Interacciones según la preferencia declarada y el tipo de destino (el color es el
 residuo de Pearson) y fracción de interacciones con un tipo preferido frente a la esperada al azar.
 *Fuente:* elaboración propia.
 
-![Figura 38]({{ '/assets/m3/m3_calificaciones.png' | relative_url }})
+![Figura 39]({{ '/assets/m3/m3_calificaciones.png' | relative_url }})
 
-*Figura 38.* Distribución de la calificación por tipo de destino y según si el destino coincide con
+*Figura 39.* Distribución de la calificación por tipo de destino y según si el destino coincide con
 la preferencia. *Fuente:* elaboración propia.
 
 ## 5.4 Partición
@@ -1419,7 +1530,7 @@ los ids bajos, y la métrica cambia sin que el modelo aprenda nada.
 ## 5.6 Red neuronal: modelo de dos torres
 
 Se usó un modelo de dos torres (Covington et al., 2016; Yi et al., 2019) que, además de los ids,
-recibe variables de contenido del usuario y del destino (Figura 39):
+recibe variables de contenido del usuario y del destino (Figura 40):
 
 - **Torre de usuario.** *Embedding* del id del usuario concatenado con 12 variables de contenido:
   multi-*hot* de las 5 preferencias y *one-hot* de género, adultos y niños.
@@ -1434,9 +1545,9 @@ recibe variables de contenido del usuario y del destino (Figura 39):
   id de cada usuario se reemplaza por 0 con probabilidad $$p_{\text{desc}}$$. Así la red aprende a
   recomendar solo con el perfil, que es lo que se usa con los usuarios nuevos.
 
-![Figura 39]({{ '/assets/m3/m3_arquitectura.png' | relative_url }})
+![Figura 40]({{ '/assets/m3/m3_arquitectura.png' | relative_url }})
 
-*Figura 39.* Arquitectura final de dos torres: dimensiones de cada capa, activaciones y parámetros
+*Figura 40.* Arquitectura final de dos torres: dimensiones de cada capa, activaciones y parámetros
 entrenables (23.104). *Fuente:* elaboración propia.
 
 **Justificación de las decisiones.**
@@ -1462,26 +1573,26 @@ un acierto más o menos cambia el NDCG en 0,0036, y ese ruido detendría el entr
 
 La mejor configuración fue: *embedding* 8, salida 32, una capa oculta de 64, *dropout* 0,5,
 $$p_{\text{desc}} = 0{,}5$$, *softmax*, tasa 0,01, decaimiento $$10^{-5}$$. Obtuvo NDCG@10 de
-validación de 0,0079 (Figura 40). Pero las 30 configuraciones van de 0 a 0,008, con media 0,0038.
+validación de 0,0079 (Figura 41). Pero las 30 configuraciones van de 0 a 0,008, con media 0,0038.
 Esa dispersión es del mismo orden que el ruido de muestreo de 280 usuarios. La "mejor"
 configuración se eligió en buena parte por suerte, y su ventaja en validación no se mantiene en
 prueba (sección 5.8). *Softmax* tuvo la mejor media (0,0051, frente a 0,0029 de BCE y 0,0031 de
 BPR), pero con 7 a 12 configuraciones por pérdida esa diferencia tampoco es concluyente. La
 búsqueda tardó 15 s en CPU.
 
-![Figura 40]({{ '/assets/m3/m3_busqueda.png' | relative_url }})
+![Figura 41]({{ '/assets/m3/m3_busqueda.png' | relative_url }})
 
-*Figura 40.* NDCG@10 de validación de las 30 configuraciones de la búsqueda aleatoria, por función
+*Figura 41.* NDCG@10 de validación de las 30 configuraciones de la búsqueda aleatoria, por función
 de pérdida, y su media (± desviación) según la dimensión del *embedding*. *Fuente:* elaboración
 propia.
 
 **Curvas de aprendizaje.** La pérdida de entrenamiento baja durante todas las épocas, pero la de
-validación es mínima en la primera y luego sube (Figura 41). La red memoriza el ruido de
+validación es mínima en la primera y luego sube (Figura 42). La red memoriza el ruido de
 entrenamiento sin aprender nada que generalice. La parada temprana restaura los pesos de la época 1.
 
-![Figura 41]({{ '/assets/m3/m3_curvas_aprendizaje.png' | relative_url }})
+![Figura 42]({{ '/assets/m3/m3_curvas_aprendizaje.png' | relative_url }})
 
-*Figura 41.* Pérdida de entrenamiento y validación, y NDCG@10 de validación por época. La línea roja
+*Figura 42.* Pérdida de entrenamiento y validación, y NDCG@10 de validación por época. La línea roja
 marca la época que eligió la parada temprana. *Fuente:* elaboración propia.
 
 ## 5.7 Fundamentación matemática del módulo
@@ -1590,7 +1701,7 @@ Los intervalos de confianza se calcularon con *bootstrap* sobre usuarios (2.000 
 
 ## 5.8 Evaluación
 
-**Comparación en prueba.** Ningún modelo se distingue del azar (Tabla 19, Figuras 42 y 43). El
+**Comparación en prueba.** Ningún modelo se distingue del azar (Tabla 19, Figuras 43 y 44). El
 Recall@10 de todos está entre 0,006 y 0,011, alrededor del valor esperado al azar (0,010). Los
 intervalos de confianza se solapan por completo. Con un acierto en 1 de cada 100 usuarios, cada
 modelo acierta a 3–6 de los 525 usuarios de prueba.
@@ -1610,7 +1721,7 @@ usuarios.
 *Fuente:* elaboración propia.
 
 **Variabilidad entre semillas (regla de comparación justa).** Cada modelo se corrió con las
-semillas 0 a 29 (Tabla 20, Figura 42). El NDCG@10 medio de la red (0,0040) queda por debajo del
+semillas 0 a 29 (Tabla 20, Figura 43). El NDCG@10 medio de la red (0,0040) queda por debajo del
 aleatorio (0,0053) y dentro de su rango (0,0012–0,0135). Popularidad y Contenido son deterministas
 salvo por el desempate, y su variación entre semillas es nula.
 
@@ -1628,9 +1739,9 @@ salvo por el desempate, y su variación entre semillas es nula.
 *Fuente:* elaboración propia. ItemKNN e iALS no tienen variables de contenido; para usuarios nuevos
 recurren a la popularidad.
 
-![Figura 42]({{ '/assets/m3/m3_comparacion_semillas.png' | relative_url }})
+![Figura 43]({{ '/assets/m3/m3_comparacion_semillas.png' | relative_url }})
 
-*Figura 42.* NDCG@10 en prueba de cada modelo sobre 30 semillas, para usuarios conocidos y nuevos.
+*Figura 43.* NDCG@10 en prueba de cada modelo sobre 30 semillas, para usuarios conocidos y nuevos.
 La línea discontinua es la media del recomendador aleatorio. *Fuente:* elaboración propia.
 
 **Prueba pareada.** Por usuario, la red y cada referencia solo difieren en 9 a 11 de los 525
@@ -1642,32 +1753,32 @@ compara la variación entre semillas con un modelo que no tiene ninguna, y no la
 usuarios, que es la que importa. Es un ejemplo de por qué la unidad de comparación debe ser el
 usuario.
 
-![Figura 43]({{ '/assets/m3/m3_metricas_vs_k.png' | relative_url }})
+![Figura 44]({{ '/assets/m3/m3_metricas_vs_k.png' | relative_url }})
 
-*Figura 43.* Precision, Recall y NDCG en prueba en función de K para cada modelo. *Fuente:*
+*Figura 44.* Precision, Recall y NDCG en prueba en función de K para cada modelo. *Fuente:*
 elaboración propia.
 
-**Cobertura y concentración.** Aquí sí hay diferencias claras, aunque no de acierto (Figura 44).
+**Cobertura y concentración.** Aquí sí hay diferencias claras, aunque no de acierto (Figura 45).
 El aleatorio e ItemKNN recomiendan casi todo el catálogo. Con relaciones tan escasas, la similitud
 de ItemKNN es casi siempre 0 y el desempate aleatorio decide la lista. Popularidad recomienda los
 mismos 11 destinos a todos (cobertura 1,1 %, Gini 0,99). La red cubre el 14,9 % del catálogo con
 Gini 0,92: recomienda casi lo mismo a todos los usuarios.
 
-![Figura 44]({{ '/assets/m3/m3_cobertura_concentracion.png' | relative_url }})
+![Figura 45]({{ '/assets/m3/m3_cobertura_concentracion.png' | relative_url }})
 
-*Figura 44.* Cobertura del catálogo en función de K, exposición acumulada según la popularidad del
+*Figura 45.* Cobertura del catálogo en función de K, exposición acumulada según la popularidad del
 destino en entrenamiento y curva de Lorenz de las exposiciones en las listas top-10. *Fuente:*
 elaboración propia.
 
 **Usuarios con pocas y muchas interacciones.** La red obtiene NDCG@10 de 0,0100 con los 112
-usuarios con muchas interacciones y de 0,0022 con los 413 con pocas (Figura 45). Pero el IC 95 % del
+usuarios con muchas interacciones y de 0,0022 con los 413 con pocas (Figura 46). Pero el IC 95 % del
 grupo "muchas" va de 0 a 0,022 y contiene al aleatorio (0,0032). Con 112 usuarios y uno o dos
 aciertos, la diferencia no es distinguible del azar. Ningún modelo tiene un desempeño
 significativamente distinto entre los dos grupos.
 
-![Figura 45]({{ '/assets/m3/m3_pocas_muchas.png' | relative_url }})
+![Figura 46]({{ '/assets/m3/m3_pocas_muchas.png' | relative_url }})
 
-*Figura 45.* NDCG@10 en prueba para usuarios con pocas (1) y muchas (2 o más) interacciones de
+*Figura 46.* NDCG@10 en prueba para usuarios con pocas (1) y muchas (2 o más) interacciones de
 entrenamiento, con IC 95 % por *bootstrap*. *Fuente:* elaboración propia.
 
 **Recomendaciones para 5 usuarios con perfiles distintos.** Se eligió un usuario de cada grupo de
@@ -1700,16 +1811,16 @@ datos no la apoyan: el 38 % de los destinos recomendados nunca se vio en entrena
 mismo que en el catálogo (39 %).
 
 **Proyección de los *embeddings*.** La salida de la torre de destino forma 5 grupos limpios, uno
-por tipo (silueta 0,60 con t-SNE y 0,67 con UMAP; Figura 46). Pero los grupos no los aprendió la
+por tipo (silueta 0,60 con t-SNE y 0,67 con UMAP; Figura 47). Pero los grupos no los aprendió la
 red de los usuarios: el tipo entra como variable de contenido, y como cada tipo es un solo lugar,
 los 200 destinos de un tipo comparten todas las variables menos `Popularity`. Dentro de cada grupo,
 el orden sigue a `Popularity`. El *embedding* de id, que es la parte aprendida de las
 interacciones, no tiene ninguna estructura (silueta −0,02): las interacciones no enseñaron nada que
 agrupe a los destinos.
 
-![Figura 46]({{ '/assets/m3/m3_embeddings.png' | relative_url }})
+![Figura 47]({{ '/assets/m3/m3_embeddings.png' | relative_url }})
 
-*Figura 46.* Proyección en dos dimensiones de los destinos con t-SNE (van der Maaten y Hinton,
+*Figura 47.* Proyección en dos dimensiones de los destinos con t-SNE (van der Maaten y Hinton,
 2008) y UMAP (McInnes et al., 2018): salida de la torre de destino y solo el *embedding* de id,
 coloreados por tipo. Se indica el coeficiente de silueta (Rousseeuw, 1987) respecto al tipo.
 *Fuente:* elaboración propia.
@@ -1721,7 +1832,7 @@ flujo (`control_positivo.py`). Se conservaron los mismos usuarios, el mismo cat�
 número de interacciones por usuario. Cada interacción es de un tipo preferido con probabilidad 0,8,
 y dentro del tipo el destino se elige con peso $$e^{2 z(\text{Popularity})}$$.
 
-Con esos datos los modelos se separan claramente del azar (Figura 47). Con 10 semillas, el NDCG@10
+Con esos datos los modelos se separan claramente del azar (Figura 48). Con 10 semillas, el NDCG@10
 pasa a:
 - 0,054 la regla de contenido;
 - 0,029 la popularidad;
@@ -1733,9 +1844,9 @@ Con usuarios nuevos, la regla de contenido llega a 0,093 y la red a 0,028. Esto 
 de código. También muestra que, aun con señal, la red no supera a una regla que coincide con el
 mecanismo que generó los datos, y que su variabilidad entre semillas es alta (desviación 0,014).
 
-![Figura 47]({{ '/assets/m3/m3_control_positivo.png' | relative_url }})
+![Figura 48]({{ '/assets/m3/m3_control_positivo.png' | relative_url }})
 
-*Figura 47.* NDCG@10 en prueba (media ± desviación, 10 semillas) con los datos reales y con datos
+*Figura 48.* NDCG@10 en prueba (media ± desviación, 10 semillas) con los datos reales y con datos
 sintéticos con señal conocida, para usuarios conocidos y nuevos. *Fuente:* elaboración propia.
 
 **Sensibilidad al nivel del ítem.** Como los 1.000 destinos son 5 lugares, se repitió todo el flujo
@@ -1748,7 +1859,7 @@ el Hit@1 de la red (0,326 ± 0,032 en 30 semillas) está dentro del rango del al
 ## 5.9 Preguntas de negocio
 
 **1. Usuarios nuevos.** Se compararon cuatro estrategias sobre los 129 usuarios apartados por
-completo, de los que solo se conoce el perfil (Tabla 22, Figura 48).
+completo, de los que solo se conoce el perfil (Tabla 22, Figura 49).
 
 **Tabla 22.** Estrategias para usuarios sin historial (NDCG@10 y Recall@10 en prueba, 30 semillas).
 
@@ -1771,13 +1882,13 @@ En estos datos, ninguna estrategia supera al azar. La recomendación para la emp
 Al registrarse, el cliente debería elegir sus preferencias de una lista. Es la misma lista que usa
 la aplicación web.
 
-![Figura 48]({{ '/assets/m3/m3_usuarios_nuevos.png' | relative_url }})
+![Figura 49]({{ '/assets/m3/m3_usuarios_nuevos.png' | relative_url }})
 
-*Figura 48.* NDCG@10 de cada estrategia para usuarios nuevos sobre 30 semillas. *Fuente:*
+*Figura 49.* NDCG@10 de cada estrategia para usuarios nuevos sobre 30 semillas. *Fuente:*
 elaboración propia.
 
 **2. Concentración de la demanda.** Si cada uno de los 525 usuarios de prueba reservara su primera
-recomendación (Figura 49):
+recomendación (Figura 50):
 - **Popularidad** enviaría a todos al Taj Mahal: el 100 % de las primeras recomendaciones y el
   49,6 % del top-10 (HHI 0,34).
 - **La red** también concentra (HHI 0,33). Reparte el top-10 entre Leh Ladakh (38 %), Taj Mahal
@@ -1792,9 +1903,9 @@ significa buses llenos hacia unos destinos y sillas vacías hacia otros. Y la co
 produce el modelo, no la demanda de los clientes. Si se usara un recomendador así, convendría
 limitar la exposición por lugar a su capacidad y mezclar las listas con diversidad.
 
-![Figura 49]({{ '/assets/m3/m3_concentracion_lugares.png' | relative_url }})
+![Figura 50]({{ '/assets/m3/m3_concentracion_lugares.png' | relative_url }})
 
-*Figura 49.* Reparto de las recomendaciones top-10 por lugar y usuarios que irían a cada lugar si
+*Figura 50.* Reparto de las recomendaciones top-10 por lugar y usuarios que irían a cada lugar si
 reservaran la primera recomendación, frente a un cupo supuesto de 120. *Fuente:* elaboración propia.
 
 **3. Campaña de un solo destino.**
@@ -1809,7 +1920,7 @@ reservaran la primera recomendación, frente a un cupo supuesto de 120. *Fuente:
 *Estrategias comparadas.*
 - los 300 usuarios con mayor puntaje de la red para ese lugar;
 - el grupo de preferencias con más afinidad histórica por el lugar;
-- 300 usuarios al azar (Tabla 23, Figura 50).
+- 300 usuarios al azar (Tabla 23, Figura 51).
 
 **Tabla 23.** Tasa de conversión esperada por lugar y estrategia (IC 95 %), con 300 usuarios.
 
@@ -1834,9 +1945,9 @@ un artefacto: la red no podía elegir a usuarios que ya habían visitado el luga
 destinos están excluidos de su lista, y el azar sí los elegía. Esos usuarios no pueden convertir.
 Al restringir todas las estrategias al mismo grupo elegible, la ventaja desapareció (sección 8).
 
-![Figura 50]({{ '/assets/m3/m3_campana.png' | relative_url }})
+![Figura 51]({{ '/assets/m3/m3_campana.png' | relative_url }})
 
-*Figura 50.* Tasa de conversión de la campaña por lugar y estrategia, con IC 95 % por *bootstrap*.
+*Figura 51.* Tasa de conversión de la campaña por lugar y estrategia, con IC 95 % por *bootstrap*.
 *Fuente:* elaboración propia.
 
 ## 5.10 Discusión y aprendizajes
@@ -1873,10 +1984,26 @@ Al restringir todas las estrategias al mismo grupo elegible, la ventaja desapare
 
 # 6. Ética
 
-PENDIENTE: manejo de datos, privacidad de conductores y usuarios, sesgos de los conjuntos y riesgos
-de cada sistema. Para el Módulo 1: los datos son agregados por terminal y no contienen información
-personal. El riesgo principal es dimensionar con datos incompletos y dejar pasajeros sin servicio en
-zonas con terminales que reportan mal.
+Para el Módulo 1: los datos son agregados por terminal y no contienen información personal. El
+riesgo principal es dimensionar con datos incompletos y dejar pasajeros sin servicio en zonas con
+terminales que reportan mal. La plantilla de conductores depende de límites legales de jornada
+(sección 3.9). Si se fija por debajo, presiona a los conductores a trabajar de más, con riesgo para
+la seguridad vial.
+
+Para el Módulo 2:
+- **Privacidad de los conductores.** Una cámara de cabina graba la cara y el comportamiento del
+  conductor durante toda la jornada. Debe haber consentimiento informado y una política escrita de
+  qué se guarda. Basta con el cuadro del evento y no con video continuo. Hay que definir por cuánto
+  tiempo se guarda y quién lo ve: el coordinador de seguridad vial, no otras áreas. El conjunto
+  usado declara consentimiento de los participantes (Afridi et al., 2025).
+- **Uso de las alertas.** Las alertas deben servir para formación y no como prueba automática para
+  sancionar. El modelo se equivoca en cerca de 1 de cada 10 imágenes (sección 4.8), y una sanción
+  basada en un falso positivo es injusta.
+- **Sesgos.** Las imágenes son de Bangladés, con otros vehículos, posiciones de la cámara,
+  vestimenta y condiciones de luz. El desempeño en conductores colombianos no está medido, y el
+  desempeño por fuente (sección 4.8) ya muestra que cambia con el tipo de imagen. Antes de usarlo,
+  habría que validar con imágenes propias de la flota y revisar si el error cambia con el tono de
+  piel, el uso de gafas o el turno nocturno.
 
 Para el Módulo 3:
 - **Datos personales.** El conjunto trae nombre y correo de cada usuario. Aunque son sintéticos
@@ -1897,18 +2024,36 @@ Para el Módulo 3:
 
 # 7. Uso de inteligencia artificial
 
-PENDIENTE: principales prompts y su impacto en el resultado.
+PENDIENTE (equipo): los prompts principales usados en los módulos 1 y 2 y su impacto.
 
-Módulo 3: el módulo se construyó con un asistente de IA (Claude) a partir de este prompt: "Tengo
+Módulo 3, aplicación y cierre del reporte: el módulo se construyó con un asistente de IA (Claude) a partir de este prompt: "Tengo
 que hacer el módulo 3 para este trabajo Ayudame", con el enunciado en PDF y el repositorio del
 equipo. El asistente generó el código, las figuras y el borrador de la sección 5. El equipo debe
 revisar y poder explicar cada parte. Dos errores del código generado se detectaron y corrigieron
 durante el trabajo (sección 8).
 
+Después, con el prompt "termina todo" y luego "y subelo", el asistente hizo cuatro cosas:
+- construyó la aplicación web (`app/`);
+- reentrenó en CPU los modelos finales de los módulos 1 y 2, que no estaban en el repositorio;
+- generó la figura de arquitectura del módulo 1;
+- completó las fuentes pendientes del reporte (DIVIPOLA, paro nacional, normativa de jornada y
+  artículo del conjunto del módulo 2).
+
+Antes de buscar cada fuente, el asistente escribió lo que "recordaba". Así, las diferencias con la
+fuente quedaron como evidencia para la sección 8.
+
+**Impacto.** La IA aceleró la escritura de código y de texto. Pero los dos errores del módulo 3
+muestran que su código puede producir ventajas falsas sin que nada falle. Por eso cada resultado
+sorprendente se verificó con un experimento: el control positivo, el clon limpio y la repetición
+del flujo completo.
+
 # 8. Cacería de la alucinación
 
-PENDIENTE: al menos cinco hallazgos documentados con prompt, respuesta, sospecha, evidencia,
-corrección y lección.
+Hallazgos documentados hasta ahora:
+- **Módulo 3:** M3-1, M3-2 y M3-3 (código y estadística).
+- **Módulo 2:** M2-1 (bibliografía).
+- **Módulo 1:** PENDIENTE (equipo). El enunciado exige al menos uno por módulo. Abajo se listan las
+  verificaciones hechas sobre el módulo 1 que no encontraron errores.
 
 **Hallazgo M3-1 (código: comparación con grupos distintos en la campaña).**
 1. *Prompt:* "Tengo que hacer el módulo 3 para este trabajo Ayudame" (con el enunciado en PDF).
@@ -1942,15 +2087,51 @@ corrección y lección.
 6. *Lección:* un valor $$p$$ exactamente 0 o 1 casi siempre indica una prueba mal planteada.
    Conviene calcular a mano el valor del estadístico en un caso pequeño.
 
-Además, el asistente guardó la mejor configuración de la búsqueda leyendo los valores desde el CSV
-de resultados. PyYAML interpreta el texto `1e-05` como cadena y no como número, y el entrenamiento
-falló con un `TypeError`. Se corrigió guardando los valores originales de cada configuración.
+**Hallazgo M3-3 (código: tipo de dato perdido al guardar la configuración).**
+1. *Prompt:* el mismo del hallazgo M3-1.
+2. *Respuesta de la IA:* `busqueda.py` escribía `mejor_config.yaml` releyendo los hiperparámetros
+   desde el texto del CSV de resultados.
+3. *Sospecha:* al cambiar el optimizador a AdamW, el entrenamiento final falló con un `TypeError`
+   en el optimizador.
+4. *Evidencia:* PyYAML interpreta el texto `1e-05` como cadena y no como número (le falta el punto
+   decimal), así que `weight_decay` llegaba como `'1e-05'`.
+5. *Corrección:* se guardan los valores originales de cada configuración, y el entrenamiento
+   convierte a número la tasa de aprendizaje y el decaimiento.
+6. *Lección:* no hay que reconstruir valores a partir de su representación en texto. Una prueba que
+   cargue la configuración guardada y entrene una época lo habría detectado.
+
+**Hallazgo M2-1 (bibliografía: año del artículo del conjunto).**
+1. *Prompt:* "termina todo" (con el reporte, que pedía completar la referencia del artículo).
+2. *Respuesta de la IA:* antes de buscar, el asistente afirmó: "Hay un artículo en *Data in Brief*
+   de 2024 que describe el dataset del Módulo 2".
+3. *Sospecha:* el conjunto se publicó en Mendeley Data en noviembre de 2024, y un artículo de
+   *Data in Brief* suele salir meses después. Además, la referencia que el equipo había dejado en
+   el reporte ya tenía un DOI con "2025" (`10.1016/j.dib.2025.111529`).
+4. *Evidencia:* el registro del artículo en PubMed Central indica *Data in Brief*, volumen 60,
+   artículo 111529, publicado en abril de 2025 (DOI 10.1016/j.dib.2025.111529).
+5. *Corrección:* el conjunto se cita como Afridi et al. (2024) y el artículo como Afridi et al.
+   (2025), con dos entradas distintas en las referencias.
+6. *Lección:* el año de un conjunto de datos y el de su artículo pueden diferir. Hay que tomar el
+   año del registro del DOI, no de la memoria.
+
+**Verificaciones sin hallazgo (módulo 1).** Antes de buscar, el asistente también anotó estas
+afirmaciones, y las fuentes las confirmaron:
+- `47570` es Puebloviejo (Magdalena) (DANE, s. f.-b).
+- La Ley 2101 de 2021 lleva la jornada a 42 horas en julio de 2026 (Bloomberg Línea, 2026).
+- El modelo MLP del módulo 1, reentrenado en CPU con la misma configuración y semilla, obtiene MASE
+  de prueba de 0,868, frente a 0,889 en la GPU del equipo. La diferencia viene de que las
+  operaciones en GPU no son deterministas, y queda dentro del rango de las 30 semillas (0,841–0,922).
+  No es un error, pero muestra que "misma semilla" no garantiza el mismo número en otro hardware.
 
 # Referencias
 
-Afridi, … (2024). *Multi-Class Driver Behavior Image Dataset* [Conjunto de datos]. Mendeley Data.
-https://doi.org/10.17632/mzb4b6dff3.1 (PENDIENTE: completar autores y la referencia del artículo en
-*Data in Brief*, https://doi.org/10.1016/j.dib.2025.111529)
+Afridi, A. S., Kafy, A., Moon, N. N., & Shakil, M. S. (2024). *Multi-Class Driver Behavior Image
+Dataset* (Versión 1) [Conjunto de datos]. Mendeley Data.
+https://doi.org/10.17632/mzb4b6dff3.1
+
+Afridi, A. S., Kafy, A., Moon, N. N., & Shakil, M. S. (2025). A multi-class driver behavior dataset
+for real-time detection and road safety enhancement. *Data in Brief, 60*, Artículo 111529.
+https://doi.org/10.1016/j.dib.2025.111529
 
 Bandara, K., Hyndman, R. J., & Bergmeir, C. (2021). *MSTL: A seasonal-trend decomposition
 algorithm for time series with multiple seasonal patterns* (arXiv:2107.13462). arXiv.
@@ -1958,6 +2139,13 @@ https://doi.org/10.48550/arXiv.2107.13462
 
 Bergstra, J., & Bengio, Y. (2012). Random search for hyper-parameter optimization. *Journal of
 Machine Learning Research, 13*, 281–305.
+
+Bloomberg Línea. (2026, 15 de julio). *¿A quiénes sí y a quiénes no les aplica la reducción de la
+jornada laboral desde hoy en Colombia?* https://www.bloomberglinea.com/latinoamerica/colombia/a-quienes-si-y-a-quienes-no-les-aplica-la-reduccion-de-la-jornada-laboral-desde-hoy-en-colombia/
+
+Botero, F. (2021). *Paro nacional en Colombia: Cuando la movilización social alimenta los intereses
+criminales*. Global Initiative Against Transnational Organized Crime.
+https://globalinitiative.net/analysis/colombia-national-strike/
 
 Cameron, A. C., & Trivedi, P. K. (2013). *Regression analysis of count data* (2.ª ed.). Cambridge
 University Press.
@@ -1970,6 +2158,9 @@ Processing* (pp. 1724–1734). https://doi.org/10.3115/v1/D14-1179
 Congreso de la República de Colombia. (1983). *Ley 51 de 1983, por la cual se traslada el descanso
 remunerado de algunos días festivos*. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954
 
+Corte Suprema de Justicia, Sala de Casación Laboral. (2004, 4 de agosto). *Sentencia con radicación
+22189* (C. Tarquino Gallego, M. P.). https://normativa.colpensiones.gov.co/colpens/docs/csj_scl_22189_2004.htm
+
 Covington, P., Adams, J., & Sargin, E. (2016). Deep neural networks for YouTube recommendations. En
 *Proceedings of the 10th ACM Conference on Recommender Systems* (pp. 191–198).
 https://doi.org/10.1145/2959100.2959190
@@ -1977,6 +2168,14 @@ https://doi.org/10.1145/2959100.2959190
 Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., & Fei-Fei, L. (2009). ImageNet: A large-scale
 hierarchical image database. En *2009 IEEE Conference on Computer Vision and Pattern Recognition*
 (pp. 248–255). https://doi.org/10.1109/CVPR.2009.5206848
+
+Departamento Administrativo Nacional de Estadística. (s. f.-a). *División Político-Administrativa
+de Colombia (DIVIPOLA)*. Recuperado el 2 de diciembre de 2026, de
+https://www.dane.gov.co/index.php/component/content/article/488-division-polistico-administrativa?Itemid=5039&catid=72
+
+Departamento Administrativo Nacional de Estadística. (s. f.-b). *Censo Nacional de Población y
+Vivienda 2018: Ficha del departamento de Magdalena (47)*. Recuperado el 2 de diciembre de 2026, de
+https://sitios.dane.gov.co/cnpv/app/views/informacion/fichas/47.pdf
 
 Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business &
 Economic Statistics, 13*(3), 253–263.
