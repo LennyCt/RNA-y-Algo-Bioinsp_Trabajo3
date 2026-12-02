@@ -1,0 +1,52 @@
+{
+  "Aleatorio": {
+    "diferencia_media_ndcg": 0.01511879049676026,
+    "ic95": [
+      -0.04319654427645788,
+      0.0755939524838013
+    ],
+    "usuarios_distintos": 203,
+    "p_wilcoxon": 0.6491802736859839,
+    "p_mannwhitney_30_semillas": 0.0012743856302943753
+  },
+  "Popularidad": {
+    "diferencia_media_ndcg": 0.01079913606911447,
+    "ic95": [
+      -0.047516198704103674,
+      0.06695464362850972
+    ],
+    "usuarios_distintos": 187,
+    "p_wilcoxon": 0.7392580015694128,
+    "p_mannwhitney_30_semillas": 0.00017480133942343885
+  },
+  "Contenido (preferencias)": {
+    "diferencia_media_ndcg": 0.004319654427645789,
+    "ic95": [
+      -0.05399568034557235,
+      0.06263498920086392
+    ],
+    "usuarios_distintos": 190,
+    "p_wilcoxon": 0.8945645657381851,
+    "p_mannwhitney_30_semillas": 0.00046342786432136327
+  },
+  "ItemKNN": {
+    "diferencia_media_ndcg": -0.0021598272138228943,
+    "ic95": [
+      -0.04967602591792657,
+      0.04535637149028078
+    ],
+    "usuarios_distintos": 125,
+    "p_wilcoxon": 0.941452785493156,
+    "p_mannwhitney_30_semillas": 0.002272789594828551
+  },
+  "iALS": {
+    "diferencia_media_ndcg": -0.04319654427645788,
+    "ic95": [
+      -0.07775377969762419,
+      -0.008639308855291577
+    ],
+    "usuarios_distintos": 66,
+    "p_wilcoxon": 0.10342040320613352,
+    "p_mannwhitney_30_semillas": 0.08332401745337409
+  }
+}

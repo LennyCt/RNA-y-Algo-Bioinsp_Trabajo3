@@ -1,0 +1,12 @@
+{
+  "silueta_por_tipo": {
+    "t-SNE · salida de la torre": 0.5960210561752319,
+    "UMAP · salida de la torre": 0.6683875918388367,
+    "t-SNE · solo embedding de id": -0.021424755454063416
+  },
+  "max_corr_eje_popularidad": {
+    "t-SNE · salida de la torre": 0.3382274274531816,
+    "UMAP · salida de la torre": 0.12547965176862816,
+    "t-SNE · solo embedding de id": 0.03539522591306906
+  }
+}

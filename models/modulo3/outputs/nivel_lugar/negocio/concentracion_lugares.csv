@@ -1,0 +1,31 @@
+modelo,clave,lugar,frac_recomendaciones,frac_demanda_real_test,usuarios_con_primera_rec,excede_cupos
+Aleatorio,aleatorio,Goa Beaches,0.21382289416846653,0.19438444924406048,99,False
+Aleatorio,aleatorio,Jaipur City,0.2203023758099352,0.17494600431965443,102,False
+Aleatorio,aleatorio,Kerala Backwaters,0.19222462203023757,0.23326133909287258,89,False
+Aleatorio,aleatorio,Leh Ladakh,0.1490280777537797,0.22462203023758098,69,False
+Aleatorio,aleatorio,Taj Mahal,0.22462203023758098,0.17278617710583152,104,False
+Popularidad,popularidad,Goa Beaches,0.008639308855291577,0.19438444924406048,4,False
+Popularidad,popularidad,Jaipur City,0.0,0.17494600431965443,0,False
+Popularidad,popularidad,Kerala Backwaters,0.06479481641468683,0.23326133909287258,30,False
+Popularidad,popularidad,Leh Ladakh,0.2224622030237581,0.22462203023758098,103,False
+Popularidad,popularidad,Taj Mahal,0.7041036717062635,0.17278617710583152,326,True
+Contenido (preferencias),contenido,Goa Beaches,0.09935205183585313,0.19438444924406048,46,False
+Contenido (preferencias),contenido,Jaipur City,0.09935205183585313,0.17494600431965443,46,False
+Contenido (preferencias),contenido,Kerala Backwaters,0.10151187904967603,0.23326133909287258,47,False
+Contenido (preferencias),contenido,Leh Ladakh,0.24406047516198703,0.22462203023758098,113,False
+Contenido (preferencias),contenido,Taj Mahal,0.4557235421166307,0.17278617710583152,211,True
+ItemKNN,itemknn,Goa Beaches,0.23974082073434125,0.19438444924406048,111,False
+ItemKNN,itemknn,Jaipur City,0.0,0.17494600431965443,0,False
+ItemKNN,itemknn,Kerala Backwaters,0.19870410367170627,0.23326133909287258,92,False
+ItemKNN,itemknn,Leh Ladakh,0.34557235421166305,0.22462203023758098,160,True
+ItemKNN,itemknn,Taj Mahal,0.2159827213822894,0.17278617710583152,100,False
+iALS,ials,Goa Beaches,0.23110151187904968,0.19438444924406048,107,False
+iALS,ials,Jaipur City,0.0734341252699784,0.17494600431965443,34,False
+iALS,ials,Kerala Backwaters,0.056155507559395246,0.23326133909287258,26,False
+iALS,ials,Leh Ladakh,0.6155507559395248,0.22462203023758098,285,True
+iALS,ials,Taj Mahal,0.023758099352051837,0.17278617710583152,11,False
+Dos torres (red neuronal),dos_torres,Goa Beaches,0.32397408207343414,0.19438444924406048,150,True
+Dos torres (red neuronal),dos_torres,Jaipur City,0.04319654427645788,0.17494600431965443,20,False
+Dos torres (red neuronal),dos_torres,Kerala Backwaters,0.0021598272138228943,0.23326133909287258,1,False
+Dos torres (red neuronal),dos_torres,Leh Ladakh,0.5831533477321814,0.22462203023758098,270,True
+Dos torres (red neuronal),dos_torres,Taj Mahal,0.047516198704103674,0.17278617710583152,22,False

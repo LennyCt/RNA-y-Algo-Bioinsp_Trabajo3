@@ -1,0 +1,25 @@
+datos,conjunto,modelo,mean,std
+reales,test,Aleatorio,0.3037,0.0244
+reales,test_nuevos,Aleatorio,0.3496,0.0471
+reales,test,Popularidad,0.3045,0.0
+reales,test_nuevos,Popularidad,0.3798,0.0
+reales,test,Contenido (preferencias),0.311,0.0
+reales,test_nuevos,Contenido (preferencias),0.3798,0.0
+reales,test,ItemKNN,0.3175,0.0
+reales,test_nuevos,ItemKNN,0.3798,0.0
+reales,test,iALS,0.3153,0.0153
+reales,test_nuevos,iALS,0.3798,0.0
+reales,test,Dos torres (red neuronal),0.313,0.0273
+reales,test_nuevos,Dos torres (red neuronal),0.3628,0.0367
+"control (p=0.8, beta=2.0)",test,Aleatorio,0.2781,0.0156
+"control (p=0.8, beta=2.0)",test_nuevos,Aleatorio,0.331,0.0399
+"control (p=0.8, beta=2.0)",test,Popularidad,0.4063,0.0
+"control (p=0.8, beta=2.0)",test_nuevos,Popularidad,0.5271,0.0
+"control (p=0.8, beta=2.0)",test,Contenido (preferencias),0.6423,0.0
+"control (p=0.8, beta=2.0)",test_nuevos,Contenido (preferencias),0.6822,0.0
+"control (p=0.8, beta=2.0)",test,ItemKNN,0.2506,0.0
+"control (p=0.8, beta=2.0)",test_nuevos,ItemKNN,0.5271,0.0
+"control (p=0.8, beta=2.0)",test,iALS,0.2698,0.0636
+"control (p=0.8, beta=2.0)",test_nuevos,iALS,0.5271,0.0
+"control (p=0.8, beta=2.0)",test,Dos torres (red neuronal),0.5309,0.135
+"control (p=0.8, beta=2.0)",test_nuevos,Dos torres (red neuronal),0.5659,0.1303
