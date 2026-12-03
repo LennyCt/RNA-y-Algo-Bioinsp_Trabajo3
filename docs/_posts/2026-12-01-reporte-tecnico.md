@@ -13,7 +13,7 @@ excerpt: "Reporte técnico del Trabajo 3: pronóstico de demanda y flota, conduc
 **Equipo:** Lenny Alejandro Carvajal Taborda y Diego Fernando Juajibioy Chavez ·
 **Curso:** Redes neuronales y algoritmos bioinspirados, 2026-02 ·
 **Repositorio:** [github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3](https://github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3) ·
-**Aplicación:** https://rna-y-algo-bioinsptrabajo3-3kbdlbmhjnnbxuzh4847df.streamlit.app· 
+**Aplicación:** <https://rna-y-algo-bioinsptrabajo3-3kbdlbmhjnnbxuzh4847df.streamlit.app> ·
 **Video:** PENDIENTE
 
 * TOC
@@ -693,9 +693,11 @@ Los dos límites salen de la norma:
   transporte fijar a los conductores jornadas diarias de más de 10 horas, por razones de seguridad
   pública. La Corte Suprema de Justicia (2004) lo aplicó a un conductor de buses y lo trató como la
   jornada ordinaria del sector.
-- **Jornada semanal (42 h).** La Ley 2101 de 2021 redujo de forma gradual la jornada máxima del
-  Código Sustantivo del Trabajo de 48 a 42 horas semanales. El último escalón empezó a regir el 15
-  de julio de 2026 (Bloomberg Línea, 2026).
+- **Jornada semanal (42 h).** La Ley 2101 de 2021, vigente desde el 15 de julio de 2021, modificó
+  el artículo 161 del Código Sustantivo del Trabajo y fijó la jornada máxima en 42 horas semanales.
+  Su artículo 3 aplica la reducción de forma gradual: una hora menos a los dos años, otra a los tres
+  y dos por año desde el cuarto, hasta llegar a 42 horas. El último escalón rige desde el 15 de
+  julio de 2026 (Congreso de la República de Colombia, 2021).
 
 Antes de usar la plantilla, el área jurídica de la empresa debe confirmar qué reglas aplican a sus
 contratos y si hay convenciones colectivas más estrictas.
@@ -2017,9 +2019,31 @@ Para el Módulo 3:
 
 # 7. Uso de inteligencia artificial
 
-PENDIENTE (equipo): los prompts principales usados en los módulos 1 y 2 y su impacto.
+Se usó un asistente de IA (Claude) en los tres módulos y en el reporte. Se transcriben los
+prompts principales de cada etapa y lo que produjo cada uno.
 
-Módulo 3, aplicación y cierre del reporte: el módulo se construyó con un asistente de IA (Claude) a partir de este prompt: "Tengo
+**Módulo 1.**
+- Prompt de código base, con una muestra de 1.000 registros adjunta: "Usa los 1000 datos adjuntados para crear el codigo base del modulo 1, ignora la ruta, luego de descargar el conjunto de datos lo cambio". El asistente generó
+  el módulo 1 completo (preparación, modelos de referencia, redes, búsqueda, evaluación y
+  preguntas de negocio). Al tener el conjunto descargado, el equipo cambió la ruta de los datos en
+  `config.yaml`.
+- Prompt de descarga: "Crea el codigo para descargar los datos desde la api, considera que son casi 50 millones de filas". El primer script intentaba bajar el conjunto completo y hubo que
+  rehacerlo por bloques y solo con las rutas más usadas (hallazgo M1-1).
+
+**Módulo 2.**
+- Prompt de código base: "Asume la ruta data/Multi-Class Driver Behavior Image Dataset, crea el codigo base para el modulo 2". El asistente generó todos los archivos del módulo, excepto
+  `fuga.py` y `preprocesar.py`, que escribió el equipo. La primera partición dejaba los grupos
+  encadenados y la prueba casi vacía (hallazgo M2-2).
+
+**Reporte de los módulos 1 y 2.**
+- Prompt: "Crea la estructura del informe con referencias, formulas y todo lo que no requiera interpretacion y analisis". El asistente generó la estructura de las secciones 2 a 4, las fórmulas y las
+  referencias, y dejó como pendientes las partes de interpretación y análisis. Esas partes (contraste
+  de hipótesis, lectura de figuras, respuestas a las preguntas de negocio y discusión) las escribió
+  el equipo a partir de los resultados.
+
+**Módulo 3 y cierre.**
+
+El módulo 3 se construyó con un asistente de IA (Claude) a partir de este prompt: "Tengo
 que hacer el módulo 3 para este trabajo Ayudame", con el enunciado en PDF y el repositorio del
 equipo. El asistente generó el código, las figuras y el borrador de la sección 5. El equipo debe
 revisar y poder explicar cada parte. Dos errores del código generado se detectaron y corrigieron
@@ -2035,17 +2059,20 @@ Después, con el prompt "termina todo" y luego "y subelo", el asistente hizo cua
 Antes de buscar cada fuente, el asistente escribió lo que "recordaba". Así, las diferencias con la
 fuente quedaron como evidencia para la sección 8.
 
-**Impacto.** La IA aceleró la escritura de código y de texto. Pero los dos errores del módulo 3
-muestran que su código puede producir ventajas falsas sin que nada falle. Por eso cada resultado
+**Impacto.** La IA aceleró la escritura de código y de texto: el código base de los tres módulos y la
+estructura del reporte salieron en pocas sesiones. Pero sus errores no se anuncian. En los módulos 1
+y 2 el código generado funcionaba con una muestra pequeña y falló con los datos reales: la descarga
+no escalaba a 49 millones de filas y la partición no repartía las imágenes. En el módulo 3, dos
+errores produjeron ventajas falsas sin que nada fallara. Por eso cada resultado
 sorprendente se verificó con un experimento: el control positivo, el clon limpio y la repetición
 del flujo completo.
 
 # 8. Cacería de la alucinación
 
-Hallazgos documentados hasta ahora:
+Se documentan seis hallazgos, al menos uno por módulo, en cuatro categorías:
+- **Módulo 1:** M1-1 (código y datos del mundo real: descarga desde la API).
+- **Módulo 2:** M2-1 (bibliografía) y M2-2 (código: partición con fuga de información).
 - **Módulo 3:** M3-1, M3-2 y M3-3 (código y estadística).
-- **Módulo 2:** M2-1 (bibliografía).
-- **Módulo 1:** 
 
 **Hallazgo M3-1 (código: comparación con grupos distintos en la campaña).**
 1. *Prompt:* "Tengo que hacer el módulo 3 para este trabajo Ayudame" (con el enunciado en PDF).
@@ -2106,13 +2133,54 @@ Hallazgos documentados hasta ahora:
 6. *Lección:* el año de un conjunto de datos y el de su artículo pueden diferir. Hay que tomar el
    año del registro del DOI, no de la memoria.
 
-**Verificaciones sin hallazgo (módulo 1).** Antes de buscar, el asistente también anotó estas
+**Hallazgo M1-1 (código y datos del mundo real: descarga del conjunto completo desde la API).**
+1. *Prompt:* "Crea el codigo para descargar los datos desde la api, considera que son casi 50 millones de filas".
+2. *Respuesta de la IA:* el primer script intentaba descargar el conjunto completo de una sola vez
+   desde la API de datos.gov.co (`/resource/eh75-8ah6`), sin filtrar por rutas ni partir la
+   consulta por fechas.
+3. *Sospecha:* la descarga no terminaba: las peticiones agotaban el tiempo de espera del servidor y
+   había que empezar de nuevo.
+4. *Evidencia:* el conjunto tiene unos 49,2 millones de registros desde el 1 de enero de 2021
+   (sección 3.2). Una consulta de ese tamaño no responde dentro del tiempo de espera del servidor.
+   Además, sin parámetros de paginación, la API SODA devuelve solo las primeras 1.000 filas, así que
+   una descarga "completa" sin paginar tampoco habría traído el conjunto.
+5. *Corrección:* `descargar_datos.py` se rehízo en tres pasos. Primero ordena las rutas por pasajeros
+   con una agregación en el servidor (`ranking`). Después descarga los registros crudos solo de las
+   rutas más usadas y de su regreso (`rutas --top 6`). Cada consulta se parte en bloques de 31 días y
+   se pagina; cada bloque terminado se guarda en caché, y un bloque que no responde se divide en
+   mitades. Así se descargaron 3.021.939 registros en lugar de 49 millones (Tabla 2).
+6. *Lección:* antes de descargar, hay que preguntar al servidor cuántas filas cumplen el filtro (el
+   script ya lo permite con `--solo-conteo`) y leer cómo pagina la API. Una prueba con un bloque de
+   7 días habría mostrado el problema antes de lanzar la descarga completa.
+
+**Hallazgo M2-2 (código: particiones incompletas por grupos encadenados).**
+1. *Prompt:* "Asume la ruta data/Multi-Class Driver Behavior Image Dataset, crea el codigo base para el modulo 2".
+2. *Respuesta de la IA:* la primera versión de `particion.py` unía como duplicadas las imágenes con
+   distancia de Hamming de hasta 6 o similitud coseno de al menos 0,95, y enviaba cada grupo completo
+   a una sola partición.
+3. *Sospecha:* las particiones salían incompletas: casi todas las imágenes caían en un mismo grupo,
+   y la partición de prueba quedaba con una sola imagen.
+4. *Evidencia:* la unión de duplicados es transitiva: si A se parece a B y B a C, A, B y C quedan en
+   el mismo grupo aunque A y C no se parezcan. Con cuadros consecutivos de una misma sesión, esa
+   cadena unió el conjunto en 3 componentes gigantes (sección 4.4). Como un grupo no se puede partir,
+   el reparto 70/15/15 era imposible.
+5. *Corrección:* umbrales estrictos (Hamming ≤ 2 y coseno ≥ 0,985) solo para duplicados, y las
+   sesiones se aproximan aparte con el método de Ward en 150 grupos (el mayor tiene 258 imágenes).
+   El reparto se elige entre 200 intentos, el código avisa si el grupo más grande supera el tamaño
+   de la prueba, y la verificación compara cada imagen de validación y prueba con su vecino más
+   cercano en entrenamiento.
+6. *Lección:* antes de entrenar hay que revisar el tamaño de los grupos y el conteo de imágenes por
+   clase y partición. Una partición "sin fuga" que deja la prueba casi vacía no sirve, aunque no
+   tenga fuga.
+
+**Otras verificaciones sin hallazgo (módulo 1).** Antes de buscar, el asistente también anotó estas
 afirmaciones, y las fuentes las confirmaron:
 - `47570` es Puebloviejo (Magdalena) (DANE, s. f.-b).
-- La Ley 2101 de 2021 lleva la jornada a 42 horas en julio de 2026 (Bloomberg Línea, 2026).
+- La Ley 2101 de 2021 lleva la jornada a 42 horas en julio de 2026 (Congreso de la República de
+  Colombia, 2021).
 - El modelo MLP del módulo 1, reentrenado en CPU con la misma configuración y semilla, obtiene MASE
   de prueba de 0,868, frente a 0,889 en la GPU del equipo. La diferencia viene de que las
-  operaciones en GPU no son deterministas, y queda dentro del rango de las 30 semillas (0,841–0,922).
+  operaciones en GPU no son deterministas, y queda dentro del rango de las 30 semillas (0,841–0,923).
   No es un error, pero muestra que "misma semilla" no garantiza el mismo número en otro hardware.
   Lo mismo pasa con el ajuste fino del módulo 2: reentrenado en CPU obtiene F1 macro de prueba de
   0,881, frente a 0,898 del modelo original, dentro del rango de sus 30 semillas (0,847–0,901).
@@ -2134,9 +2202,6 @@ https://doi.org/10.48550/arXiv.2107.13462
 Bergstra, J., & Bengio, Y. (2012). Random search for hyper-parameter optimization. *Journal of
 Machine Learning Research, 13*, 281–305.
 
-Bloomberg Línea. (2026, 15 de julio). *¿A quiénes sí y a quiénes no les aplica la reducción de la
-jornada laboral desde hoy en Colombia?* https://www.bloomberglinea.com/latinoamerica/colombia/a-quienes-si-y-a-quienes-no-les-aplica-la-reduccion-de-la-jornada-laboral-desde-hoy-en-colombia/
-
 Botero, F. (2021). *Paro nacional en Colombia: Cuando la movilización social alimenta los intereses
 criminales*. Global Initiative Against Transnational Organized Crime.
 https://globalinitiative.net/analysis/colombia-national-strike/
@@ -2151,6 +2216,10 @@ Processing* (pp. 1724–1734). https://doi.org/10.3115/v1/D14-1179
 
 Congreso de la República de Colombia. (1983). *Ley 51 de 1983, por la cual se traslada el descanso
 remunerado de algunos días festivos*. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954
+
+Congreso de la República de Colombia. (2021). *Ley 2101 de 2021, por medio de la cual se reduce
+la jornada laboral semanal de manera gradual, sin disminuir el salario de los trabajadores y se
+dictan otras disposiciones*. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506
 
 Corte Suprema de Justicia, Sala de Casación Laboral. (2004, 4 de agosto). *Sentencia con radicación
 22189* (C. Tarquino Gallego, M. P.). https://normativa.colpensiones.gov.co/colpens/docs/csj_scl_22189_2004.htm

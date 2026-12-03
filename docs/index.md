@@ -8,5 +8,5 @@ conducción distractiva y recomendación de destinos de viaje para una empresa d
 intermunicipal de pasajeros.
 
 - **Repositorio:** [RNA-y-Algo-Bioinsp_Trabajo3](https://github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3)
-- **Aplicación web:** PENDIENTE (publicar en Streamlit Community Cloud; ver `app/README.md`). Localmente: `streamlit run app/app.py`
+- **Aplicación web:** [Streamlit](https://rna-y-algo-bioinsptrabajo3-3kbdlbmhjnnbxuzh4847df.streamlit.app)
 - **Video promocional:** PENDIENTE
