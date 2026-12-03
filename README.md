@@ -2,6 +2,8 @@
 
 Redes neuronales y algoritmos bioinspirados · Universidad Nacional de Colombia, Facultad de Minas · 2026-02
 
+**Reporte técnico:** <https://lennyct.github.io/RNA-y-Algo-Bioinsp_Trabajo3/>
+
 | Módulo | Problema | Carpeta |
 |---|---|---|
 | 1 | Pronóstico de demanda y planeación de la operación | `models/modulo1/` |
