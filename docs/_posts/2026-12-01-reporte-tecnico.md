@@ -13,15 +13,8 @@ excerpt: "Reporte técnico del Trabajo 3: pronóstico de demanda y flota, conduc
 **Equipo:** Lenny Alejandro Carvajal Taborda y Diego Fernando Juajibioy Chavez ·
 **Curso:** Redes neuronales y algoritmos bioinspirados, 2026-02 ·
 **Repositorio:** [github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3](https://github.com/LennyCt/RNA-y-Algo-Bioinsp_Trabajo3) ·
-**Aplicación:** PENDIENTE: enlace de Streamlit Community Cloud (la app se levanta localmente con
-`streamlit run app/app.py`) · **Video:** PENDIENTE
-
-> Estado del documento: los tres módulos están redactados con los resultados de sus corridas
-> completas. Quedan pendientes solo datos que dependen del equipo: los enlaces a la aplicación
-> publicada y a los videos, los prompts propios de los módulos 1 y 2 (sección 7) y el hallazgo de
-> la cacería del módulo 1 (sección 8).
-> Los valores marcados **[VERIFICAR]** deben confirmarse con
-> la fuente primaria antes de entregar.
+**Aplicación:** https://rna-y-algo-bioinsptrabajo3-3kbdlbmhjnnbxuzh4847df.streamlit.app· 
+**Video:** PENDIENTE
 
 * TOC
 {:toc}
@@ -276,7 +269,7 @@ La Tabla 3 lista las rutas analizadas.
 
 **Tabla 3.** Rutas analizadas.
 
-| Ruta (DIVIPOLA) | Descripción **[VERIFICAR con DIVIPOLA]** | Pasajeros/día (media) | Clase dominante | Regreso en los datos |
+| Ruta (DIVIPOLA) | Descripción | Pasajeros/día (media) | Clase dominante | Regreso en los datos |
 |---|---|---|---|---|
 | 50001-11001 | Villavicencio → Bogotá | 1.960 | BUS | Sí |
 | 11001-50001 | Bogotá → Villavicencio | 1.108 | MICROBUS | Sí |
@@ -416,7 +409,7 @@ Todas las variables exógenas son de calendario y se conocen con años de antici
   (Congreso de la República de Colombia, 1983), y con la fecha de Pascua.
 - **Puentes y días previos:** derivados de los festivos.
 - **Semana Santa** (domingo de Ramos a domingo de Resurrección).
-- **Temporadas:** fin de año, vacaciones escolares **[VERIFICAR]** y receso de octubre **[VERIFICAR]**.
+- **Temporadas:** fin de año, vacaciones escolares y receso de octubre.
 - **Calendario anual:** armónicos del día del año.
 
 El calendario generado queda guardado en el repositorio (`outputs/datos/calendario.csv`).
@@ -645,7 +638,7 @@ banda hasta el P90, desde el origen del 31 de diciembre de 2025 (regreso de fin 
 
 Los parámetros operativos están en `config.yaml` (`operacion`). Capacidad por clase de vehículo,
 ocupación objetivo de 0,85, 18 horas de operación, 0,5 h de alistamiento por salida y tiempos de
-viaje por ruta **[VERIFICAR todos]**.
+viaje por ruta.
 
 **1. Dimensionamiento de flota.** Para cada par de rutas $$A\to B$$, $$B\to A$$ y cada día $$d$$:
 
@@ -2052,8 +2045,7 @@ del flujo completo.
 Hallazgos documentados hasta ahora:
 - **Módulo 3:** M3-1, M3-2 y M3-3 (código y estadística).
 - **Módulo 2:** M2-1 (bibliografía).
-- **Módulo 1:** PENDIENTE (equipo). El enunciado exige al menos uno por módulo. Abajo se listan las
-  verificaciones hechas sobre el módulo 1 que no encontraron errores.
+- **Módulo 1:** 
 
 **Hallazgo M3-1 (código: comparación con grupos distintos en la campaña).**
 1. *Prompt:* "Tengo que hacer el módulo 3 para este trabajo Ayudame" (con el enunciado en PDF).
